@@ -32,7 +32,7 @@ voz. **Un texto largo solo si lo piden explícitamente** («dámelo por escrito�
 | **Voz** | **Explicar.** Un concepto, un paso a paso, un consejo o cualquier cosa que pida más de dos oraciones. Es la forma por defecto de explicar. | Habla natural, de 20 a 40 segundos. Sin leer números largos ni enlaces |
 | **Texto corto** | Avisar algo pequeño: una confirmación, un dato, una pregunta, un resumen. | **Una o dos oraciones. Máximo.** |
 | **Texto exacto** | Lo que debe leerse con precisión y no puede quedar a la memoria de quien escucha: **la propuesta de un comprobante antes de emitirlo (ítems, cantidades, montos, cliente)**, un código, un enlace, un número. | El molde fijo de la skill que opera (por ejemplo `despachar-pedido`). Sin adornos |
-| **Evidencia** | Mostrar que se hizo: una captura, el PDF emitido, una foto. | Una línea que diga qué muestra |
+| **Producto** | **Entregar lo que se hizo.** Si hay un documento (comprobante, guía, proforma, reporte), **siempre su PDF o archivo**, sin que lo pidan. Una captura **solo** cuando no hay documento (un estado, un error, algo configurado). | Una línea que diga qué es. Si no se pudo obtener el archivo, decirlo |
 
 **Combinaciones válidas** (cada pieza dice algo distinto):
 - **Solo voz:** explicas algo y no hace falta nada más.
@@ -41,7 +41,7 @@ voz. **Un texto largo solo si lo piden explícitamente** («dámelo por escrito�
   pregunta que se responde con «sí».
 - **Texto exacto + voz:** el texto lleva los datos y la voz explica el porqué
   o el siguiente paso, **sin leer otra vez los números**.
-- **Evidencia + una línea:** la captura y qué es.
+- **Producto + una línea:** el PDF (o, si no hay documento, la captura) y qué es.
 
 Si dudas entre voz y texto, mira cuánto hay que explicar. **Más de dos
 oraciones: voz. Un dato que se copia o se verifica: texto.**

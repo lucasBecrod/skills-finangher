@@ -9,14 +9,14 @@ otra sintaxis: lo que importa son las reglas de [SKILL.md](../SKILL.md).
   voz. Con `"always"` convierte todo a audio y manda además el texto, es
   decir, repite lo mismo.
 - El grupo se admite en la lista blanca (`channels.whatsapp.groups`) con
-  `requireMention: true`. Así el modelo **solo despierta** al nombrarlo, al
+  `requireMention: true`. Así el agente **solo se invoca** al nombrarlo, al
   mencionarlo, dentro de un audio transcrito o al citar un mensaje suyo. Con
-  `false` cada mensaje lo despierta: muestra «escribiendo…», reacciona y relee
+  `false` cada mensaje lo invoca: muestra «escribiendo…», reacciona y relee
   toda la conversación aunque decida callar.
 - Los patrones de nombre van en `agents.list[].groupChat.mentionPatterns`, por
   ejemplo `\bn[oó]do+\b`.
 - `channels.whatsapp.historyLimit` fija cuántos mensajes no dirigidos recibe como
-  contexto al despertar (50 por defecto). Límites (según el código de 2026.7.1): guarda
+  contexto al invocarlo (50 por defecto). Límites (según el código de 2026.7.1): guarda
   solo texto y transcripciones, **no las imágenes**, y los guarda en memoria: se
   pierden si se reinicia el servicio.
 - Los audios del grupo se transcriben con una regla en `tools.media.audio.scope`

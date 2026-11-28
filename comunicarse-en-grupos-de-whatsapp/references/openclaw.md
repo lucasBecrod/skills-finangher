@@ -8,9 +8,17 @@ otra sintaxis: lo que importa son las reglas de [SKILL.md](../SKILL.md).
 - `tts.auto: "tagged"`: el agente solo manda voz cuando escribe el bloque de
   voz. Con `"always"` convierte todo a audio y manda además el texto, es
   decir, repite lo mismo.
-- El grupo se admite en la lista blanca (`channels.whatsapp.groups`). Con
-  `requireMention: false` el agente lee todo el grupo y es la skill la que
-  decide cuándo hablar.
+- El grupo se admite en la lista blanca (`channels.whatsapp.groups`) con
+  `requireMention: true`. Así el modelo **solo despierta** al nombrarlo, al
+  mencionarlo, dentro de un audio transcrito o al citar un mensaje suyo. Con
+  `false` cada mensaje lo despierta: muestra «escribiendo…», reacciona y relee
+  toda la conversación aunque decida callar.
+- Los patrones de nombre van en `agents.list[].groupChat.mentionPatterns`, por
+  ejemplo `\bn[oó]do+\b`.
+- `channels.whatsapp.historyLimit` fija cuántos mensajes no dirigidos recibe como
+  contexto al despertar (50 por defecto). Límites (probado en 2026.7.1): guarda
+  solo texto y transcripciones, **no las imágenes**, y los guarda en memoria: se
+  pierden si se reinicia el servicio.
 - Los audios del grupo se transcriben con una regla en `tools.media.audio.scope`
   que admita `chatType: group`.
 - Las skills de Finangher no necesitan herramientas de archivos ni de comandos.
@@ -51,7 +59,8 @@ La factura de anticipo es de S/ 900, con el pedido de Lima a provincia.
 - **Un modelo pequeño puede ignorar el bloque de voz** si solo se lo describe.
   Hace falta dar ejemplos exactos como los de arriba y la regla «si piden un
   audio, voz siempre».
-- **Las instrucciones del agente entran en la primera vuelta de la sesión.** Si
-  se cambian, hay que reiniciar la sesión del grupo para que se apliquen.
+- **Un historial largo pesa más que una regla nueva.** El modelo tiende a imitar
+  sus respuestas anteriores; tras cambiar la forma de responder conviene
+  empezar una sesión nueva del grupo.
 - No uses herramientas de voz por separado (`tts`) junto con el bloque: se
   duplicaría el audio.

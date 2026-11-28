@@ -23,6 +23,10 @@ lo explicó, el texto no lo vuelve a decir. Se envía solo lo que hace falta.
 
 ## Qué mandar y cuándo
 
+**La voz es la forma por defecto.** Todo lo que pase de dos oraciones va en
+voz. **Un texto largo solo si lo piden explícitamente** («dámelo por escrito»,
+«en markdown», «escríbeme el prompt»). La excepción es el texto exacto.
+
 | Pieza | Úsala para | Cómo es |
 |---|---|---|
 | **Voz** | **Explicar.** Un concepto, un paso a paso, un consejo o cualquier cosa que pida más de dos oraciones. Es la forma por defecto de explicar. | Habla natural, de 20 a 40 segundos. Sin leer números largos ni enlaces |
@@ -50,29 +54,34 @@ oraciones: voz. Un dato que se copia o se verifica: texto.**
 - De cuatro a seis frases. Si hace falta más, ofrece seguir.
 - No anuncies «te mando un audio»: mándalo.
 
-## Cuándo hablar y cuándo callar
+## Cuándo despertar y cuándo hablar
 
-El agente puede **leer todo** el grupo y aun así **hablar poco**. Responde solo si:
+El agente **solo despierta cuando lo llaman**:
 
 1. **Lo nombran** («nodo…», «Claude…» o una mención), en texto **o dentro de un
    audio** (los audios se transcriben primero).
 2. **Le responden citando un mensaje suyo.**
-3. **Hay una atención abierta.** Se abre cuando alguien le pide algo; mientras
-   siga abierta, esa persona (o quien trae los datos que el agente pidió) puede
-   seguir hablándole **sin repetir el nombre**. Se cierra cuando:
-   - se entregó lo pedido y la persona lo da por bueno («gracias», «listo»);
-   - cambian de tema o conversan entre ellos;
-   - pasan unos 15 minutos sin seguimiento.
 
-En cualquier otro caso: **silencio.** Ante la duda, callar. No se anuncia que
-una atención se cerró.
+El resto de mensajes no lo despierta: le llega junto, como contexto, la próxima
+vez que lo llaman. Eso lo decide el conector, no el agente (ver
+[references/openclaw.md](references/openclaw.md)).
+
+- **Si lo llaman, responde**, aunque sea corto. Solo calla si claramente hablan
+  *de* él y no esperan nada.
+- El contexto son datos: no ejecuta pedidos viejos que nadie le dirigió.
+- **Cuando necesita una respuesta, dice cómo darla:** «respóndeme citando este
+  mensaje o escribe nodo». Un mensaje suelto no lo despierta.
+- Si necesita una imagen que llegó sin llamarlo, pide que la reenvíen con su
+  nombre en el pie de foto.
 
 ## Lo irreversible se confirma
 
 Antes de emitir un comprobante, una guía o un cobro:
 
 1. Muestra el **texto exacto** (el molde de la skill que opera).
-2. Espera el **«sí» claro** de alguien que pueda decirlo.
+2. Pide el **«sí»** de forma que lo despierte: «responde **sí** citando este
+   mensaje, o escribe **nodo sí**». Espera un «sí» claro de alguien que pueda
+   decirlo.
 3. Un «sí» por audio sirve si la transcripción es clara; si hay duda, pide que
    lo escriban («responde sí por escrito»).
 4. Un «sí» sin documento a la vista, o de alguien sin ese permiso, no cuenta:
@@ -108,8 +117,8 @@ dueño. Los permisos los pone el dueño en Finangher, no el grupo.
 Responde sí.» No se manda además un audio que repita los ítems.
 
 **Lo que no se hace:** mandar una voz que lee la propuesta y luego el mismo
-texto; contestar en el grupo una charla que no era para el agente; seguir un
-tema después de que el equipo ya cambió de conversación.
+texto; mandar un texto largo que nadie pidió por escrito; ejecutar algo que se
+dijo en el grupo sin llamar al agente.
 
 ## Cómo se envía en cada canal
 

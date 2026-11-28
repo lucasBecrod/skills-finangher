@@ -61,10 +61,14 @@ oraciones: voz. Un dato que se copia o se verifica: texto.**
 | **El conector** (para el equipo: «Nodo») | Mecánico, sin IA. Recibe y registra cada mensaje, transcribe los audios y busca el nombre. Envía lo que el agente responde. | **Siempre** |
 | **El agente de IA** (Claude) | El que piensa: entiende, decide y redacta. | **Solo cuando el conector lo invoca** |
 
-El conector invoca al agente en dos casos:
+El conector invoca al agente en estos casos:
 
 1. **Lo nombran** («nodo», «Nodo», «@Nodo»), en texto **o dentro de un audio**.
 2. **Le responden citando un mensaje suyo**, que es dirigirse a él.
+3. **Atención abierta** (si el conector lo permite): cuando el agente **hace una
+   pregunta**, quien lo llamó puede contestarla sin nombrarlo. Vale para su
+   siguiente mensaje, durante unos minutos. Por eso el agente pide lo que
+   necesita con una pregunta clara («¿…?») y vuelve a preguntar si falta algo.
 
 Si nadie lo llama, el agente no se invoca: sin «escribiendo…» ni reacciones. En
 la siguiente invocación recibe lo registrado como contexto: completo o, si el

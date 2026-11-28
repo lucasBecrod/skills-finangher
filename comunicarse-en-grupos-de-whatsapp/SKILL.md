@@ -66,8 +66,11 @@ El conector invoca al agente en dos casos:
 1. **Lo nombran** («nodo», «Nodo», «@Nodo»), en texto **o dentro de un audio**.
 2. **Le responden citando un mensaje suyo**, que es dirigirse a él.
 
-Si nadie lo llama, el agente no se invoca: sin «escribiendo…» ni reacciones. Lo
-registrado le llega junto, como contexto, en la siguiente invocación. Esto lo
+Si nadie lo llama, el agente no se invoca: sin «escribiendo…» ni reacciones. En
+la siguiente invocación recibe lo registrado como contexto: completo o, si el
+conector lo permite, **un resumen con cuántos mensajes hubo, los últimos dos y
+un registro del chat que consulta solo si lo necesita**. No lee todo por
+costumbre: busca lo justo cuando le preguntan por algo anterior. Esto lo
 hace el conector, no el agente (ver
 [references/openclaw.md](references/openclaw.md)).
 

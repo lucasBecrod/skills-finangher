@@ -19,8 +19,11 @@ otra sintaxis: lo que importa son las reglas de [SKILL.md](../SKILL.md).
   contexto al invocarlo (50 por defecto). Límites (según el código de 2026.7.1): guarda
   solo texto y transcripciones, **no las imágenes**, y los guarda en memoria: se
   pierden si se reinicia el servicio.
-- Los audios del grupo se transcriben con una regla en `tools.media.audio.scope`
-  que admita `chatType: group`.
+- Los audios se transcriben con una regla en `tools.media.audio.scope` que
+  admita **`channel: whatsapp`**. No basta `chatType: group`: para buscar el
+  nombre dentro del audio, el conector transcribe sin indicar el tipo de chat
+  (comprobado en 2026.7.1), la regla no coincide y el audio que dice «nodo» no
+  invoca a nadie.
 - Las skills de Finangher no necesitan herramientas de archivos ni de comandos.
   Un agente que atiende a un negocio debe arrancar con
   `tools.exec: { security: "deny", ask: "off" }`.

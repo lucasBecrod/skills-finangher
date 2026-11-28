@@ -16,7 +16,7 @@ otra sintaxis: lo que importa son las reglas de [SKILL.md](../SKILL.md).
 - Los patrones de nombre van en `agents.list[].groupChat.mentionPatterns`, por
   ejemplo `\bn[oó]do+\b`.
 - `channels.whatsapp.historyLimit` fija cuántos mensajes no dirigidos recibe como
-  contexto al despertar (50 por defecto). Límites (probado en 2026.7.1): guarda
+  contexto al despertar (50 por defecto). Límites (según el código de 2026.7.1): guarda
   solo texto y transcripciones, **no las imágenes**, y los guarda en memoria: se
   pierden si se reinicia el servicio.
 - Los audios del grupo se transcriben con una regla en `tools.media.audio.scope`

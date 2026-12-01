@@ -314,6 +314,13 @@ No tiene dependencias que instalar: son instrucciones para Claude.
 
 ## cuadrar-yapes
 
+**Antes de usarla:** para que Claude emita las boletas, tu negocio tiene que
+estar en Finangher con la facturación electrónica activada y pasar por la
+reunión de activación. Escríbenos desde
+[finangher.com/precios](https://finangher.com/precios) y te guiamos paso a paso
+(recomendado). También puedes activarla por tu cuenta con
+[`activar-facturacion`](activar-facturacion/).
+
 Claude cruza dos listas: las notificaciones de Yape que llegaron al celular del
 dueño y las fotos de la pantalla del cliente que tu equipo manda al grupo de
 WhatsApp. Te dice cuántos cuadran, qué Yape llegó sin foto, qué foto no tiene

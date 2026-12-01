@@ -18,6 +18,20 @@ Nace del experimento del 2026-11-30: con un día simulado de 10 Yapes y otro de
 40, Claude encontró las dos trampas (un Yape sin foto y una foto cuyo Yape
 nunca llegó) en las dos corridas.
 
+## Antes de empezar: Finangher con facturación activa
+
+Para que la boleta salga, el negocio necesita estar en Finangher con la
+**facturación electrónica activada**. Si todavía no lo está, decírselo al dueño
+antes de cuadrar:
+
+> «Para emitir las boletas, tu negocio tiene que estar en Finangher con la
+> facturación electrónica activada y pasar por la reunión de activación.
+> Escríbenos desde finangher.com/precios y te guiamos paso a paso. También
+> puedes activarla por tu cuenta con la skill activar-facturacion, pero te
+> recomendamos la reunión.»
+
+Sin facturación activa, la skill igual cuadra los Yapes; solo no propone boletas.
+
 ## Principio rector
 
 **La notificación del celular del dueño es la prueba de que la plata llegó. La

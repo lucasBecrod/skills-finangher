@@ -32,6 +32,22 @@ antes de cuadrar:
 
 Sin facturación activa, la skill igual cuadra los Yapes; solo no propone boletas.
 
+## ¿Y si no quieres hacerlo tú? El agente Nodo
+
+Esta skill la usas tú desde tu computadora con Claude. Si prefieres que alguien
+lo haga por ti todos los días, existe **Nodo**, el agente de Finangher:
+
+- **Vive en el grupo de WhatsApp de tu negocio.** Ve las fotos de los Yapes que
+  manda tu equipo y las cruza con los Yapes que llegaron a tu celular.
+- **Te avisa en el mismo grupo** qué Yape llegó sin foto y qué foto no tiene Yape.
+- **Te propone la boleta** de cada venta que cuadra y la emite solo cuando tú
+  dices «sí».
+- **No mueve dinero ni pide contraseñas.** Solo anota en Finangher, la memoria
+  de tu negocio.
+
+No instalas nada en tu computadora: lo ponemos en marcha contigo. Escríbenos
+desde [finangher.com/precios](https://finangher.com/precios).
+
 ## Principio rector
 
 **La notificación del celular del dueño es la prueba de que la plata llegó. La

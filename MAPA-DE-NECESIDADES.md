@@ -17,7 +17,7 @@ Estados: **Lista** (publicada en este repositorio) · **En preparación** ·
 | 6 | Saber cuánto stock me queda | Stock por sucursal y total, kardex descargable, traslados entre almacenes | Inventario | — | Falta |
 | 7 | No digitar mis compras | Las facturas que SUNAT ya conoce pasan a tu negocio y tu stock se actualiza | Conciliación | [`integrar-compras`](integrar-compras/) | Lista |
 | 8 | Saber cuánto me deben y cuánto debo | Cuentas por cobrar y por pagar; si tu cliente o proveedor usa Finangher, ve el mismo saldo | Cuentas, Créditos | — | Falta |
-| 9 | Saber cuánto entró hoy y por dónde | La caja del día: efectivo, Yape, Plin, transferencias | Cuentas | — | Falta |
+| 9 | Saber cuánto entró hoy y por dónde | La caja del día: efectivo, Yape, Plin, transferencias | Cuentas | [`cuadrar-yapes`](cuadrar-yapes/) (que cada Yape tenga su foto y cada foto su Yape) | En parte: Yape lista; efectivo, Plin y transferencias faltan |
 | 10 | Saber cómo me va | Vendido, comprado, al contado o a crédito, clientes que vuelven, productos más vendidos | Métricas | — | Falta |
 | 11 | Vender por internet | Tu catálogo es tu tienda: aparece en Google y te escriben por WhatsApp | Mi catálogo, tienda | — | Falta |
 | 12 | Que mi equipo me ayude | Invitar por correo, dar permisos, abrir sucursales | Equipo, Configuración › Sucursales | — | Falta |

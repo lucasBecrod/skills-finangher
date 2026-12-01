@@ -13,6 +13,7 @@ gratis: úsalas, cópialas y mejóralas.
 | [`emitir-guia`](emitir-guia/) | Le pides a Claude la guía de remisión de tus facturas de compra: junta las del mismo proveedor en una sola guía, te pregunta de dónde sale la carga, quién la lleva y cuánto pesa, y la emite con tu «sí». La guía desde la compra llega a Finangher con la próxima actualización. |
 | [`despachar-pedido`](despachar-pedido/) | Claude en el grupo de WhatsApp de tu equipo: después de la venta (que hace `registrar-venta`, también desde una proforma y con anticipo), cada uno le escribe «@Claude» y él emite la guía y el rótulo, guarda el envío de Shalom, te avisa cuando llegó y emite la factura final que descuenta el anticipo. Te muestra cada documento como mensaje y lo emite con tu «sí». |
 | [`comunicarse-en-grupos-de-whatsapp`](comunicarse-en-grupos-de-whatsapp/) | Cómo habla tu agente en el grupo de WhatsApp de tu equipo: explica con notas de voz, avisa con una o dos oraciones, muestra lo exacto (ítems y montos) como texto, manda capturas como evidencia y pide tu «sí» antes de emitir. Solo responde cuando lo nombran o le contestan, y nunca repite lo mismo en dos formatos. |
+| [`cuadrar-yapes`](cuadrar-yapes/) | Claude cruza las notificaciones de Yape del celular del dueño con las fotos que tu equipo manda al grupo de WhatsApp, por monto, hora y código de seguridad. Te avisa qué Yape llegó sin foto y qué foto no tiene Yape, y te propone la boleta de cada Yape que cuadra (la emite `registrar-venta` con tu «sí»). |
 
 ¿Qué necesidades del negocio ya cubren las skills y cuáles faltan? Ver el
 [mapa de necesidades](MAPA-DE-NECESIDADES.md).
@@ -310,6 +311,51 @@ No tiene dependencias que instalar: son instrucciones para Claude.
   placa ni conductor.
 - Una guía emitida no se edita: se corrige con otra guía. Por eso la skill
   pregunta antes de emitir.
+
+## cuadrar-yapes
+
+Claude cruza dos listas: las notificaciones de Yape que llegaron al celular del
+dueño y las fotos de la pantalla del cliente que tu equipo manda al grupo de
+WhatsApp. Te dice cuántos cuadran, qué Yape llegó sin foto, qué foto no tiene
+Yape y qué está en duda.
+
+- **Cruza por monto, hora y código de seguridad.** Los Yapes que vienen de otro
+  banco no traen código: cruzan por monto y hora y se marcan «sin código».
+- **No inventa:** si dos pagos se parecen, te pregunta.
+- **Te propone la boleta** de cada Yape que cuadra; la emite
+  [`registrar-venta`](registrar-venta/) solo con tu «sí».
+- **No se conecta a Yape ni pide contraseñas.**
+
+### Qué necesitas
+
+- Una app en el celular del dueño que escuche las notificaciones de Yape y las
+  exporte como lista (o capturas de la bandeja de notificaciones).
+- Las fotos del grupo de WhatsApp del día.
+
+### Instalar
+
+> Instala la skill cuadrar-yapes de https://github.com/lucasBecrod/skills-finangher
+
+A mano:
+
+```bash
+git clone https://github.com/lucasBecrod/skills-finangher.git
+mkdir -p ~/.claude/skills
+cp -r skills-finangher/cuadrar-yapes ~/.claude/skills/
+```
+
+### Usar
+
+> Cuadra los Yapes de hoy: la lista está en notificaciones.txt y las fotos en fotos/
+
+### Límites que debes conocer
+
+- La app que escucha depende de que el celular del dueño esté prendido y con
+  internet. Si se apagó, faltarán notificaciones.
+- Probada con datos simulados (10 Yapes en un día, con Haiku): encontró el Yape
+  sin foto y la foto sin Yape, por unos US$ 0,02. Con fotos reales, más
+  borrosas, espera más casos dudosos.
+- Solo Yape: no revisa Plin, transferencias ni efectivo.
 
 ## Licencia
 

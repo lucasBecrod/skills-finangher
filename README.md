@@ -334,8 +334,9 @@ lo haga por ti todos los días, existe **Nodo**, el agente de Finangher:
 - **No mueve dinero ni pide contraseñas.** Solo anota en Finangher, la memoria
   de tu negocio.
 
-No instalas nada en tu computadora: lo ponemos en marcha contigo. Escríbenos
-desde [finangher.com/precios](https://finangher.com/precios).
+Nodo está en lista de espera. Apúntate en
+[finangher.com/agente-ia](https://finangher.com/agente-ia) y te avisamos cuando
+esté listo para tu negocio.
 
 Claude cruza dos listas: las notificaciones de Yape que llegaron al celular del
 dueño y las fotos de la pantalla del cliente que tu equipo manda al grupo de

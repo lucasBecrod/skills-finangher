@@ -129,6 +129,22 @@ Se registran al final, cuando todas las piezas ya existen en Mi catálogo.
 
 ## Fotos
 
+Antes de cualquiera de las dos formas: el mapa producto → foto que el dueño
+aprobó, como `mapa-fotos.csv` con las columnas `producto` y `archivo`, en la
+misma carpeta que las fotos originales (JPG, PNG o WebP). El nombre del
+producto es el de **Mi catálogo** (el del producto, no el de una variante).
+
+| Cuántas fotos | Forma |
+|---|---|
+| Pocas (hasta unas 15) | A · Claude con un navegador que adjunte archivos |
+| Muchas | B · el script `subir-fotos.mjs` en la computadora del dueño |
+
+Las dos hacen lo mismo que una persona: abrir el producto, adjuntar la foto y
+mirar que se vea. Ninguna pide la clave, lee la sesión ni sube por otro camino
+que la pantalla.
+
+### A · Pocas fotos: Claude con el navegador
+
 Claude necesita un navegador que pueda **adjuntar un archivo** de la
 computadora del dueño (por ejemplo, Claude con su extensión para Chrome, que ya
 trae la sesión iniciada). No se pide ni se copia nada de la sesión.
@@ -148,6 +164,78 @@ Por cada producto de la lista producto → foto que el dueño aprobó:
 5. Marcar el producto como hecho en el archivo y pasar al siguiente.
 
 Al terminar, abrir **Mi catálogo** y revisar que ninguna foto se vea rota.
+
+### B · Muchas fotos: el script
+
+[`scripts/subir-fotos.mjs`](../scripts/subir-fotos.mjs) hace los mismos pasos
+de A, producto por producto, en un Chrome de la computadora del dueño. Lo
+corre el dueño en su terminal, o Claude Code con su permiso. El inicio de
+sesión en Finangher siempre lo hace el dueño, a mano, en la ventana que se abre.
+
+**Instalar una vez** (Node.js 18 o más reciente), en la carpeta de la skill:
+
+```bash
+cd ~/.claude/skills/organizar-catalogo
+npm i playwright
+```
+
+Usa el Google Chrome que ya tiene la computadora. Sin Chrome:
+`npx playwright install chromium` y agregar `--navegador=chromium`.
+
+**Correr**, siempre en este orden:
+
+```bash
+S=~/.claude/skills/organizar-catalogo/scripts/subir-fotos.mjs
+node $S --fotos=/ruta/fotos                      # 1. simulación: no sube nada
+node $S --fotos=/ruta/fotos --apply --limit=3    # 2. piloto de 3: el dueño las mira
+node $S --fotos=/ruta/fotos --apply              # 3. el resto
+node $S --fotos=/ruta/fotos --apply --rehacer    # vuelve a subir las ya subidas
+```
+
+En cada corrida se abre Chrome con un perfil propio (`perfil-chrome/`, dentro
+de la carpeta de fotos). El dueño inicia sesión, deja activo su negocio y
+presiona Enter en la terminal. Entonces el script:
+
+1. **Lee la lista de Mi catálogo** («Lo que vendo» y «Lo que compro»): el
+   nombre de cada producto y su enlace, como se ven en pantalla. La deja en
+   `catalogo-leido.csv`, útil para corregir nombres del mapa.
+2. **Empareja por nombre exacto**, sin importar tildes, mayúsculas ni espacios
+   de más. Un nombre que no está, o que está dos veces en Mi catálogo o en el
+   mapa, **no se sube** y queda en el informe con su motivo.
+3. **Simulación** (sin `--apply`): lista qué subiría y qué no, y abre cada
+   producto para comprobar que la pantalla es la correcta. No sube nada.
+4. Con `--apply`, por cada producto: abre su página, exige el botón **Cambiar
+   imagen de «nombre»** y un único selector de archivo (si no, se detiene: el
+   negocio activo no es el correcto), adjunta la foto, espera la confirmación
+   de guardado de la propia pantalla y **recarga el producto para comprobar que
+   la foto se ve**. Si la pantalla avisa «No se pudo… la imagen», si no
+   confirma en dos minutos o si la foto no se ve, **se detiene** y deja una
+   captura `diagnostico-….png`.
+5. Anota cada foto subida en `fotos-subidas.json` y no la repite en la
+   siguiente corrida (salvo con `--rehacer`).
+
+Opcional: `--negocio="Nombre de la tienda"` detiene todo si el negocio activo
+no muestra ese nombre; `--mapa=<archivo>` si el mapa está en otro lugar.
+
+**Al terminar, borrar `perfil-chrome/`:** guarda la sesión de Finangher.
+
+Si Google no deja iniciar sesión en la ventana que abre el script, abrir Chrome
+a mano con un perfil aparte y conectar el script a esa ventana:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --remote-debugging-port=9222 --user-data-dir=/ruta/fotos/perfil-chrome
+node $S --fotos=/ruta/fotos --cdp=http://127.0.0.1:9222
+```
+
+(En Windows, la ruta de Chrome es otra; las opciones son las mismas.) Cerrar
+esa ventana de Chrome al terminar.
+
+`--usuario` y `--clave` existen solo para probar el script contra Finangher
+corriendo en la propia computadora (`--base-url=http://localhost:…`); con
+finangher.com el script los rechaza.
+
+### En las dos formas
 
 - Si la foto falla al crear el producto, crear sin foto y agregarla después,
   al editar.

@@ -273,14 +273,24 @@ pantalla.
 
 ## Paso 6 · Fotos
 
-Las fotos las sube Claude por la pantalla, con la sesión del dueño, una tras
-otra: abre cada producto y le pone su foto, como lo haría una persona. Así se
-subieron las 28 fotos de un catálogo real sin un solo error. Cómo hacerlo:
+Las fotos se suben por la pantalla, con la sesión del dueño, una tras otra:
+se abre cada producto y se le pone su foto, como lo haría una persona. Así se
+subieron decenas de fotos de catálogos reales. Hay dos formas, con el mismo
+emparejamiento aprobado y el mismo piloto de 3:
+
+- **Pocas fotos:** Claude las sube con un navegador que pueda adjuntar
+  archivos (por ejemplo, su extensión de Chrome).
+- **Muchas fotos:** el script
+  [`scripts/subir-fotos.mjs`](scripts/subir-fotos.mjs), que corre el dueño en
+  su computadora (o Claude Code, con su permiso). Abre Chrome, el dueño inicia
+  sesión a mano, y el script sube una por una y comprueba cada foto.
+
+Cómo hacerlo:
 [references/registrar-por-pantalla.md § Fotos](references/registrar-por-pantalla.md#fotos).
 
 - **Antes de subir, emparejar.** Una lista de dos columnas, producto y archivo
-  de foto, que el dueño revisa. Una foto en el producto equivocado se ve
-  delante de los clientes.
+  de foto (`mapa-fotos.csv`), que el dueño revisa. Una foto en el producto
+  equivocado se ve delante de los clientes.
 - **Tres de prueba,** el dueño las mira, y después el resto por tandas de tres
   o cuatro.
 - **Se comprueba que la foto se ve,** no que apareció el aviso de guardado.
@@ -376,4 +386,7 @@ negocio, a su ficha `~/.finangher/negocio.md`.
   reglas salen de cargas reales hechas con el equipo de Finangher; los pasos
   de pantalla, de las pantallas actuales de Finangher.
 - El registro por pantalla de una composición con variantes.
+- El script `subir-fotos.mjs` se probó contra Finangher corriendo en una
+  computadora de prueba (simulación, piloto y el resto, con un nombre que no
+  existía); todavía no en finangher.com con el inicio de sesión de Google.
 - Cuántos productos por tanda rinde el camino B con cada tipo de catálogo.

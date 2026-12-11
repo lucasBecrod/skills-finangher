@@ -407,8 +407,10 @@ y una florería, entre otros.
   Finangher lo revisa y lo carga. Cuesta S/ 99 como servicio suelto y va
   incluido en la puesta en marcha (detalle en
   [finangher.com/precios](https://finangher.com/precios)).
-- **Fotos:** revisas qué foto va en cada producto y Claude las sube una por
-  una por la pantalla, comprobando que cada foto se vea.
+- **Fotos:** revisas qué foto va en cada producto y se suben una por una por
+  la pantalla, comprobando que cada foto se vea: pocas, Claude con tu
+  navegador; muchas, un script que corres en tu computadora, empezando por 3
+  de prueba.
 - **No pide ni escribe contraseñas.** Tú inicias sesión; Claude opera tu sesión.
 - Al terminar te devuelve tu lista con el estado de cada fila.
 
@@ -434,7 +436,9 @@ mkdir -p ~/.claude/skills
 cp -r skills-finangher/organizar-catalogo ~/.claude/skills/
 ```
 
-No tiene dependencias que instalar: son instrucciones para Claude.
+No tiene dependencias que instalar: son instrucciones para Claude. Solo para
+subir muchas fotos con el script hace falta, una vez, `npm i playwright` en la
+carpeta de la skill (detalle en la propia skill).
 
 ### Usar
 
@@ -451,8 +455,11 @@ kilo y por saco?».
   pasos. Con cientos de productos, Claude te entrega el archivo organizado y lo
   carga el equipo: escríbenos por el enlace **Soporte** del menú de Finangher o
   desde [finangher.com/precios](https://finangher.com/precios).
-- No sube fotos en bloque: van una por una. Un producto que ya existe en el
-  catálogo global de Finangher llega con su foto, y Claude revisa qué muestra.
+- Las fotos van una por una, también con el script: abre cada producto como
+  lo harías tú. El script se probó contra un Finangher de prueba en una
+  computadora; en finangher.com inicias sesión tú, a mano, en la ventana que
+  abre. Un producto que ya existe en el catálogo global de Finangher llega con
+  su foto, y Claude revisa qué muestra.
 - No copia el stock de tu sistema anterior ni cambia precios en bloque.
 - Lo que sabe de cada tipo de negocio viene de pocas cargas: te propone cómo
   organizarlo y tú confirmas. Restaurantes, farmacias y negocios de solo

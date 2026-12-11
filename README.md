@@ -14,6 +14,7 @@ gratis: úsalas, cópialas y mejóralas.
 | [`despachar-pedido`](despachar-pedido/) | Claude en el grupo de WhatsApp de tu equipo: después de la venta (que hace `registrar-venta`, también desde una proforma y con anticipo), cada uno le escribe «@Claude» y él emite la guía y el rótulo, guarda el envío de Shalom, te avisa cuando llegó y emite la factura final que descuenta el anticipo. Te muestra cada documento como mensaje y lo emite con tu «sí». |
 | [`comunicarse-en-grupos-de-whatsapp`](comunicarse-en-grupos-de-whatsapp/) | Cómo habla tu agente en el grupo de WhatsApp de tu equipo: explica con notas de voz, avisa con una o dos oraciones, muestra lo exacto (ítems y montos) como texto, manda capturas como evidencia y pide tu «sí» antes de emitir. Solo responde cuando lo nombran o le contestan, y nunca repite lo mismo en dos formatos. |
 | [`cuadrar-yapes`](cuadrar-yapes/) | Claude cruza las notificaciones de Yape del celular del dueño con las fotos que tu equipo manda al grupo de WhatsApp, por monto, hora y código de seguridad. Te avisa qué Yape llegó sin foto y qué foto no tiene Yape, y te propone la boleta de cada Yape que cuadra (la emite `registrar-venta` con tu «sí»). |
+| [`organizar-catalogo`](organizar-catalogo/) | Le das a Claude tu lista de productos (Excel, PDF, foto de tu cuaderno o lista de precios) y la ordena para Finangher según cómo vendes: unidad y caja, kilo y saco, talla y color, conjuntos con sus piezas. Te entrega tu catálogo organizado; si es chico lo registra con tu «sí», empezando por 3 productos de prueba, y si es grande lo carga el equipo de Finangher. |
 
 ¿Qué necesidades del negocio ya cubren las skills y cuáles faltan? Ver el
 [mapa de necesidades](MAPA-DE-NECESIDADES.md).
@@ -380,6 +381,82 @@ cp -r skills-finangher/cuadrar-yapes ~/.claude/skills/
   sin foto y la foto sin Yape, por unos US$ 0,02. Con fotos reales, más
   borrosas, espera más casos dudosos.
 - Solo Yape: no revisa Plin, transferencias ni efectivo.
+
+## organizar-catalogo
+
+Tienes tus productos en un Excel, en un PDF o en un cuaderno. Con esta skill
+Claude los ordena para Finangher según **cómo vendes**: la unidad y la caja, el
+kilo y el saco, la talla y el color, el conjunto y sus piezas. Adentro está lo
+que aprendimos cargando catálogos reales: una licorería con bodega, una tienda
+de alimentos para animales, agroveterinarias, ferreterías, una boutique de ropa
+y una florería, entre otros.
+
+- **Primero ordena, después carga.** Te entrega un archivo con tu catálogo
+  organizado y la lista de lo que decidió contigo.
+- **Te pregunta lo que solo tú sabes:** si tus precios incluyen IGV, en qué
+  unidad vendes, qué se vende suelto y qué se muestra en tu tienda.
+- **No inventa precios.** Un producto sin precio se carga oculto: visible con
+  precio 0 se estaría ofreciendo gratis.
+- **Las presentaciones son variantes, no productos repetidos:** el saco y el
+  kilo son el mismo producto.
+- **No vuelve a crear lo que ya cargaste.** Lo que cambiaste en la app manda
+  sobre tu archivo viejo.
+- **Catálogo chico:** Claude lo registra en tu Finangher con tu sesión,
+  empezando por 3 productos de prueba que tú revisas.
+- **Catálogo grande:** envías el archivo organizado a Finangher y el equipo lo
+  carga.
+- **No pide ni escribe contraseñas.** Tú inicias sesión; Claude opera tu sesión.
+- Al terminar te devuelve tu lista con el estado de cada fila.
+
+### Qué necesitas
+
+- Tu lista de productos, como la tengas: Excel, CSV, PDF, foto de un cuaderno,
+  lista de precios o el reporte de tu sistema anterior.
+- Para registrar por pantalla: una cuenta en [Finangher](https://finangher.com)
+  y un Claude que pueda operar tu navegador con tu sesión iniciada (por
+  ejemplo, Claude con su extensión para Chrome, o Claude Code con una
+  herramienta de navegador).
+- Solo para ordenar tu lista no necesitas nada más.
+
+### Instalar
+
+> Instala la skill organizar-catalogo de https://github.com/lucasBecrod/skills-finangher
+
+A mano:
+
+```bash
+git clone https://github.com/lucasBecrod/skills-finangher.git
+mkdir -p ~/.claude/skills
+cp -r skills-finangher/organizar-catalogo ~/.claude/skills/
+```
+
+No tiene dependencias que instalar: son instrucciones para Claude.
+
+### Usar
+
+> Organiza mi catálogo para Finangher: te paso mi lista de precios en Excel
+
+También sirve para una duda puntual: «¿cómo cargo un alimento que vendo por
+kilo y por saco?».
+
+### Límites que debes conocer
+
+- Todavía no está probada de punta a punta con un negocio nuevo. Las reglas
+  salen de cargas reales hechas con el equipo de Finangher.
+- Registrar por pantalla es para catálogos chicos: cada producto toma varios
+  pasos. Con cientos de productos, Claude te entrega el archivo organizado y lo
+  carga el equipo: escríbenos por el enlace **Soporte** del menú de Finangher o
+  desde [finangher.com/precios](https://finangher.com/precios).
+- No sube fotos en bloque: van una por una. Un producto que ya existe en el
+  catálogo global de Finangher llega con su foto, y Claude revisa qué muestra.
+- No copia el stock de tu sistema anterior ni cambia precios en bloque.
+- Lo que sabe de cada tipo de negocio viene de pocas cargas: te propone cómo
+  organizarlo y tú confirmas. Restaurantes, farmacias y negocios de solo
+  servicios todavía no tienen reglas propias.
+- El código de producto SUNAT solo lo escribe si lo verificó en el catálogo
+  oficial; si no, lo deja vacío para verlo con tu contador.
+- Si Finangher cambia una pantalla, Claude lee lo que ve y se detiene ante la
+  duda; no adivina.
 
 ## Licencia
 

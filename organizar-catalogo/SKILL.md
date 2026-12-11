@@ -282,8 +282,16 @@ emparejamiento aprobado y el mismo piloto de 3:
   archivos (por ejemplo, su extensión de Chrome).
 - **Muchas fotos:** el script
   [`scripts/subir-fotos.mjs`](scripts/subir-fotos.mjs), que corre el dueño en
-  su computadora (o Claude Code, con su permiso). Abre Chrome, el dueño inicia
-  sesión a mano, y el script sube una por una y comprueba cada foto.
+  su computadora (o Claude Code, con su permiso). Paso previo: el dueño abre
+  **Mi catálogo › ⋯ Más acciones › Copiar catálogo** y pega el texto en un
+  archivo (o se lo pega a Claude y Claude lo guarda); de ahí salen los nombres
+  y los enlaces de los productos. **Ese texto trae costos y precios
+  internos:** queda en la computadora del dueño, no se comparte ni se sube a
+  ningún lado; borrarlo al terminar es opcional. Luego el script abre Google
+  Chrome, el dueño inicia sesión a mano, y el script sube una por una,
+  comprueba cada foto y al final pregunta si borra el perfil de Chrome que
+  guarda la sesión. Si la pantalla de Finangher cambió, se detiene sin subir
+  nada y pide actualizar la skill.
 
 Cómo hacerlo:
 [references/registrar-por-pantalla.md § Fotos](references/registrar-por-pantalla.md#fotos).
@@ -387,6 +395,8 @@ negocio, a su ficha `~/.finangher/negocio.md`.
   de pantalla, de las pantallas actuales de Finangher.
 - El registro por pantalla de una composición con variantes.
 - El script `subir-fotos.mjs` se probó contra Finangher corriendo en una
-  computadora de prueba (simulación, piloto y el resto, con un nombre que no
-  existía); todavía no en finangher.com con el inicio de sesión de Google.
+  computadora de prueba, con la ficha de producto actual y con la rediseñada
+  (productos sin foto y con foto, un nombre que no existía y el catálogo
+  copiado con el botón real); todavía no en finangher.com con el inicio de
+  sesión de Google.
 - Cuántos productos por tanda rinde el camino B con cada tipo de catálogo.

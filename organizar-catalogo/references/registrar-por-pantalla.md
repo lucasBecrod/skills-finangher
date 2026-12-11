@@ -132,7 +132,8 @@ Se registran al final, cuando todas las piezas ya existen en Mi catálogo.
 Antes de cualquiera de las dos formas: el mapa producto → foto que el dueño
 aprobó, como `mapa-fotos.csv` con las columnas `producto` y `archivo`, en la
 misma carpeta que las fotos originales (JPG, PNG o WebP). El nombre del
-producto es el de **Mi catálogo** (el del producto, no el de una variante).
+producto es el de **Mi catálogo** (el del producto, no el de una variante),
+tal como sale en **Más acciones › Copiar catálogo**.
 
 | Cuántas fotos | Forma |
 |---|---|
@@ -152,15 +153,17 @@ trae la sesión iniciada). No se pide ni se copia nada de la sesión.
 Por cada producto de la lista producto → foto que el dueño aprobó:
 
 1. Abrir el producto en **Mi catálogo**.
-2. **Comprobar que es la pantalla correcta:** el botón dice **Cambiar imagen
-   de «nombre del producto»**, con el nombre exacto de la lista, y el negocio
-   activo es el del dueño. Si no coincide, detenerse: no se sube nada.
+2. **Comprobar que es la pantalla correcta:** el botón de la foto dice
+   **Agregar foto de «nombre del producto»** (sin foto todavía) o **Cambiar
+   imagen de «nombre del producto»** (ya tiene), con el nombre exacto de la
+   lista, y el negocio activo es el del dueño. Si no coincide, detenerse: no
+   se sube nada.
 3. Adjuntar el archivo en el selector de imagen. No hacer clic en el botón:
    abre la ventana de archivos del sistema, que el agente no maneja.
-4. **Esperar a que la foto aparezca en el producto.** El aviso «Imagen
-   actualizada» dura segundos y no prueba nada; lo que cuenta es la foto
-   visible. Si la pantalla dice «No se pudo actualizar la imagen», detenerse y
-   decirlo con el nombre del producto.
+4. **Esperar a que termine «Guardando imagen…», recargar el producto y mirar
+   que la foto se vea.** Ningún aviso prueba que se guardó; lo que cuenta es
+   la foto visible después de recargar. Si la pantalla dice «No se pudo
+   guardar la imagen», detenerse y decirlo con el nombre del producto.
 5. Marcar el producto como hecho en el archivo y pasar al siguiente.
 
 Al terminar, abrir **Mi catálogo** y revisar que ninguna foto se vea rota.
@@ -168,56 +171,68 @@ Al terminar, abrir **Mi catálogo** y revisar que ninguna foto se vea rota.
 ### B · Muchas fotos: el script
 
 [`scripts/subir-fotos.mjs`](../scripts/subir-fotos.mjs) hace los mismos pasos
-de A, producto por producto, en un Chrome de la computadora del dueño. Lo
-corre el dueño en su terminal, o Claude Code con su permiso. El inicio de
+de A, producto por producto, en el Google Chrome de la computadora del dueño.
+Lo corre el dueño en su terminal, o Claude Code con su permiso. El inicio de
 sesión en Finangher siempre lo hace el dueño, a mano, en la ventana que se abre.
 
-**Instalar una vez** (Node.js 18 o más reciente), en la carpeta de la skill:
+**Antes, el catálogo copiado.** El dueño abre **Mi catálogo › ⋯ Más acciones ›
+Copiar catálogo** y pega el texto, sin cambiarlo, en un archivo (por ejemplo
+`catalogo.md`, junto a las fotos). También puede pegárselo a Claude para que
+Claude lo guarde. De ese texto el script toma el nombre y el enlace de cada
+producto. **Ese texto trae costos y precios internos:** se queda en la
+computadora del dueño, no se comparte ni se sube a ningún lado. Borrarlo al
+terminar es opcional.
+
+**Instalar una vez** (Node.js 18 o más reciente y Google Chrome), en la
+carpeta de la skill:
 
 ```bash
 cd ~/.claude/skills/organizar-catalogo
 npm i playwright
 ```
 
-Usa el Google Chrome que ya tiene la computadora. Sin Chrome:
-`npx playwright install chromium` y agregar `--navegador=chromium`.
-
 **Correr**, siempre en este orden:
 
 ```bash
 S=~/.claude/skills/organizar-catalogo/scripts/subir-fotos.mjs
-node $S --fotos=/ruta/fotos                      # 1. simulación: no sube nada
-node $S --fotos=/ruta/fotos --apply --limit=3    # 2. piloto de 3: el dueño las mira
-node $S --fotos=/ruta/fotos --apply              # 3. el resto
-node $S --fotos=/ruta/fotos --apply --rehacer    # vuelve a subir las ya subidas
+C=--catalogo=/ruta/fotos/catalogo.md
+node $S --fotos=/ruta/fotos $C                      # 1. simulación: no sube nada
+node $S --fotos=/ruta/fotos $C --apply --limit=3    # 2. piloto de 3: el dueño las mira
+node $S --fotos=/ruta/fotos $C --apply              # 3. el resto
+node $S --fotos=/ruta/fotos $C --apply --rehacer    # vuelve a subir las ya subidas
 ```
 
-En cada corrida se abre Chrome con un perfil propio (`perfil-chrome/`, dentro
-de la carpeta de fotos). El dueño inicia sesión, deja activo su negocio y
-presiona Enter en la terminal. Entonces el script:
+En cada corrida se abre Google Chrome con un perfil propio (`perfil-chrome/`,
+dentro de la carpeta de fotos). El dueño inicia sesión, deja activo su negocio
+y presiona Enter en la terminal. Entonces el script:
 
-1. **Lee la lista de Mi catálogo** («Lo que vendo» y «Lo que compro»): el
-   nombre de cada producto y su enlace, como se ven en pantalla. La deja en
-   `catalogo-leido.csv`, útil para corregir nombres del mapa.
-2. **Empareja por nombre exacto**, sin importar tildes, mayúsculas ni espacios
-   de más. Un nombre que no está, o que está dos veces en Mi catálogo o en el
-   mapa, **no se sube** y queda en el informe con su motivo.
-3. **Simulación** (sin `--apply`): lista qué subiría y qué no, y abre cada
+1. **Empareja el mapa con el catálogo copiado** por nombre exacto, sin
+   importar tildes, mayúsculas ni espacios de más. Un nombre que no está, o
+   que está dos veces en el catálogo o en el mapa, **no se sube** y queda en el
+   informe con su motivo. Después del plan lista los productos del catálogo
+   que no están en el mapa: sirve para corregir nombres.
+2. **Simulación** (sin `--apply`): lista qué subiría y qué no, y abre cada
    producto para comprobar que la pantalla es la correcta. No sube nada.
-4. Con `--apply`, por cada producto: abre su página, exige el botón **Cambiar
-   imagen de «nombre»** y un único selector de archivo (si no, se detiene: el
-   negocio activo no es el correcto), adjunta la foto, espera la confirmación
-   de guardado de la propia pantalla y **recarga el producto para comprobar que
-   la foto se ve**. Si la pantalla avisa «No se pudo… la imagen», si no
-   confirma en dos minutos o si la foto no se ve, **se detiene** y deja una
-   captura `diagnostico-….png`.
-5. Anota cada foto subida en `fotos-subidas.json` y no la repite en la
+3. Con `--apply`, por cada producto: abre su página, exige el botón de la foto
+   con el nombre exacto (**Agregar foto de «nombre»** si aún no tiene,
+   **Cambiar imagen de «nombre»** si ya tiene) y un único selector de archivo,
+   adjunta la foto, espera a que la pantalla deje de decir «Guardando imagen…»
+   y **recarga el producto: solo cuenta como subida si la foto se ve**. Si la
+   pantalla avisa «No se pudo… la imagen», si sigue guardando después de dos
+   minutos o si la foto no se ve, **se detiene** y deja una captura
+   `diagnostico-….png`.
+4. Anota cada foto subida en `fotos-subidas.json` y no la repite en la
    siguiente corrida (salvo con `--rehacer`).
+5. Al cerrar, pregunta si borra `perfil-chrome/`, que guarda la sesión. Lo
+   normal es responder que sí.
+
+**Si Finangher cambió la pantalla**, el script no la reconoce y se detiene
+antes de subir: «La pantalla de Finangher cambió y este script ya no la
+reconoce: no se subió nada. Actualiza la skill organizar-catalogo.» Los textos
+que busca están juntos al inicio del script, en un solo bloque.
 
 Opcional: `--negocio="Nombre de la tienda"` detiene todo si el negocio activo
 no muestra ese nombre; `--mapa=<archivo>` si el mapa está en otro lugar.
-
-**Al terminar, borrar `perfil-chrome/`:** guarda la sesión de Finangher.
 
 Si Google no deja iniciar sesión en la ventana que abre el script, abrir Chrome
 a mano con un perfil aparte y conectar el script a esa ventana:
@@ -225,11 +240,11 @@ a mano con un perfil aparte y conectar el script a esa ventana:
 ```bash
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --remote-debugging-port=9222 --user-data-dir=/ruta/fotos/perfil-chrome
-node $S --fotos=/ruta/fotos --cdp=http://127.0.0.1:9222
+node $S --fotos=/ruta/fotos $C --cdp=http://127.0.0.1:9222
 ```
 
 (En Windows, la ruta de Chrome es otra; las opciones son las mismas.) Cerrar
-esa ventana de Chrome al terminar.
+esa ventana de Chrome y borrar esa carpeta al terminar.
 
 `--usuario` y `--clave` existen solo para probar el script contra Finangher
 corriendo en la propia computadora (`--base-url=http://localhost:…`); con

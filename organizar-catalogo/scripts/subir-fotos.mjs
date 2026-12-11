@@ -5,41 +5,75 @@
  * imagen» y comprueba que la foto se vea. No usa claves de acceso ni llamadas
  * directas: solo clics, adjuntar archivos y leer lo que la pantalla muestra.
  *
- * Entrada: una carpeta con las fotos originales (JPG, PNG o WebP) y el archivo
- * mapa-fotos.csv, con las columnas «producto» y «archivo», que el dueño revisó.
+ * Entrada:
+ *   --fotos      carpeta con las fotos originales (JPG, PNG o WebP) y el archivo
+ *                mapa-fotos.csv, con las columnas «producto» y «archivo», que el
+ *                dueño revisó.
+ *   --catalogo   el texto de «Mi catálogo › Más acciones › Copiar catálogo»,
+ *                pegado tal cual en un archivo (.md o .txt). De ahí salen el
+ *                nombre y el enlace de cada producto. Trae costos y precios: se
+ *                queda en tu computadora.
  *
  * Uso:
- *   node subir-fotos.mjs --fotos=<carpeta>                     simulación: lista qué subiría y qué no
- *   node subir-fotos.mjs --fotos=<carpeta> --apply --limit=3   piloto de 3: el dueño las mira
- *   node subir-fotos.mjs --fotos=<carpeta> --apply             el resto
- *   node subir-fotos.mjs --fotos=<carpeta> --apply --rehacer   vuelve a subir las ya subidas
+ *   node subir-fotos.mjs --fotos=<carpeta> --catalogo=<archivo>                     simulación
+ *   node subir-fotos.mjs --fotos=<carpeta> --catalogo=<archivo> --apply --limit=3   piloto de 3
+ *   node subir-fotos.mjs --fotos=<carpeta> --catalogo=<archivo> --apply             el resto
+ *   node subir-fotos.mjs --fotos=<carpeta> --catalogo=<archivo> --apply --rehacer   vuelve a subir las ya subidas
  *
  * Opciones:
  *   --mapa=<archivo.csv>   por defecto <carpeta>/mapa-fotos.csv
  *   --negocio="Nombre"     se detiene si el negocio activo no muestra ese nombre
  *   --base-url=<url>       por defecto https://finangher.com
- *   --navegador=chromium   usa el Chromium de Playwright si no tienes Chrome
  *   --cdp=<url>            se conecta a un Chrome que abriste tú (ver la referencia)
  *   --usuario=… --clave=…  solo para pruebas en tu computadora (localhost);
  *                          en finangher.com el inicio de sesión lo haces tú, a mano.
  *
- * Deja en la carpeta: perfil-chrome/ (guarda tu sesión: bórralo al terminar),
- * fotos-subidas.json (lo ya subido, para no repetir) y capturas de diagnóstico
- * si algo falla.
+ * Abre Google Chrome con un perfil propio (perfil-chrome/, dentro de la carpeta
+ * de fotos) y al terminar pregunta si lo borra: ese perfil guarda tu sesión.
+ * Deja fotos-subidas.json (lo ya subido, para no repetir) y capturas de
+ * diagnóstico si algo falla.
  *
- * Requiere Node.js 18+ y Playwright (npm i playwright).
+ * Requiere Node.js 18+, Google Chrome y Playwright (npm i playwright).
  */
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
+
+// ---------- lo que el script busca en la pantalla de Finangher ----------
+// Si Finangher cambia una pantalla, se ajusta aquí, en un solo lugar.
+
+const PANTALLA = {
+  rutaCatalogo: "/mi-catalogo",
+  rutaProducto: (id) => `/mi-catalogo/${id}`,
+  rutaLogin: "/login",
+  tituloCatalogo: "Mi catálogo",
+  negocioActivo: '[data-testid="entity-badge-trigger"]',
+  // El botón de la foto en la ficha del producto, siempre con el nombre exacto:
+  // «Agregar foto de …» si aún no tiene foto, «Cambiar imagen de …» si ya tiene.
+  botonesFoto: ["Agregar foto de ", "Cambiar imagen de "],
+  selectorArchivo: 'input[type="file"]',
+  // La foto del producto: <img alt="{nombre}">. Es la única prueba de éxito.
+  foto: (nombre) => `img[alt="${nombre.replace(/["\\]/g, "\\$&")}"]`,
+  // Los avisos solo sirven para fallar antes: nunca para dar algo por bueno.
+  avisoError: /No se pudo (usar|conservar|guardar|actualizar) la imagen/i,
+  operacionFallida: "Imagen · No se guardó",
+  // Mientras se ve, la pantalla sigue guardando: no se recarga ni se sigue.
+  guardando: /Guardando imagen/i,
+  login: {
+    conCorreo: /correo y contraseña/i,
+    correo: /correo/i,
+    clave: /contraseña/i,
+    entrar: /iniciar sesión/i,
+  },
+};
+
+const PANTALLA_CAMBIO = "La pantalla de Finangher cambió y este script ya no la reconoce: no se subió nada. Actualiza la skill organizar-catalogo.";
 
 const BASE_URL_DEFECTO = "https://finangher.com";
 const EXTENSIONES = [".jpg", ".jpeg", ".png", ".webp"];
 const ESPERA_PRODUCTO_MS = 45_000;
 const ESPERA_SUBIDA_MS = 120_000;
 const ESPERA_FOTO_MS = 30_000;
-const PREFIJO_ENLACE = "Ver detalle de ";
-const AVISO_ERROR = /No se pudo (usar|conservar|guardar|actualizar) la imagen/i;
 
 // ---------- argumentos ----------
 
@@ -51,11 +85,11 @@ const opcion = (nombre) => {
 const bandera = (nombre) => args.includes(`--${nombre}`);
 
 function usar(mensaje) {
-  console.error(`${mensaje}\n\nUso: node subir-fotos.mjs --fotos=<carpeta> [--apply] [--limit=N] [--rehacer]`);
+  console.error(`${mensaje}\n\nUso: node subir-fotos.mjs --fotos=<carpeta> --catalogo=<archivo> [--apply] [--limit=N] [--rehacer]`);
   process.exit(2);
 }
 
-const CONOCIDAS = ["fotos", "mapa", "negocio", "base-url", "navegador", "cdp", "usuario", "clave", "limit", "apply", "rehacer"];
+const CONOCIDAS = ["fotos", "catalogo", "mapa", "negocio", "base-url", "cdp", "usuario", "clave", "limit", "apply", "rehacer"];
 for (const a of args) {
   const nombre = a.replace(/^--/, "").split("=")[0];
   if (!a.startsWith("--") || !CONOCIDAS.includes(nombre)) usar(`Opción desconocida: ${a}`);
@@ -65,6 +99,9 @@ const FOTOS = opcion("fotos") ? path.resolve(opcion("fotos")) : "";
 if (!FOTOS || !fs.existsSync(FOTOS) || !fs.statSync(FOTOS).isDirectory()) usar("--fotos debe ser una carpeta que existe.");
 const MAPA = opcion("mapa") ? path.resolve(opcion("mapa")) : path.join(FOTOS, "mapa-fotos.csv");
 if (!fs.existsSync(MAPA)) usar(`No encuentro el mapa: ${MAPA}`);
+const CATALOGO = opcion("catalogo") ? path.resolve(opcion("catalogo")) : "";
+if (!CATALOGO) usar("Falta --catalogo: el texto de Mi catálogo › Más acciones › Copiar catálogo, guardado en un archivo.");
+if (!fs.existsSync(CATALOGO) || !fs.statSync(CATALOGO).isFile()) usar(`No encuentro el catálogo copiado: ${CATALOGO}`);
 
 const APLICAR = bandera("apply");
 const REHACER = bandera("rehacer");
@@ -86,13 +123,14 @@ if ((USUARIO || CLAVE) && !ES_LOCAL) {
 }
 if (Boolean(USUARIO) !== Boolean(CLAVE)) usar("--usuario y --clave van juntos.");
 const CDP = opcion("cdp");
-const NAVEGADOR = opcion("navegador") || "chrome";
-if (!["chrome", "chromium"].includes(NAVEGADOR)) usar("--navegador acepta chrome o chromium.");
 const NEGOCIO = opcion("negocio");
 
 const PERFIL = path.join(FOTOS, "perfil-chrome");
 const REGISTRO = path.join(FOTOS, "fotos-subidas.json");
 const url = (ruta) => new URL(ruta, BASE).toString();
+
+/** Error que se le muestra al dueño tal cual. */
+class Detener extends Error {}
 
 // ---------- utilidades ----------
 
@@ -165,13 +203,49 @@ const leerRegistro = () => (fs.existsSync(REGISTRO)
   : { version: 1, items: {} });
 const guardarRegistro = (r) => fs.writeFileSync(REGISTRO, `${JSON.stringify(r, null, 2)}\n`);
 
-function esperarEnter(mensaje) {
+/** Pregunta en la terminal. Si no hay quien responda (entrada cerrada), devuelve "". */
+function preguntar(mensaje) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  return new Promise((resolve) => rl.question(mensaje, () => { rl.close(); resolve(); }));
+  return new Promise((resolve) => {
+    let respondida = false;
+    rl.on("close", () => { if (!respondida) { console.log(""); resolve(""); } });
+    rl.question(mensaje, (respuesta) => { respondida = true; rl.close(); resolve(respuesta); });
+  });
 }
 
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 const slug = (t) => normalizar(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "producto";
+
+// ---------- el catálogo copiado ----------
+
+/**
+ * Lee el texto de «Copiar catálogo»: un markdown con un bloque ```json``` que
+ * trae productos[] con su id y su nombre. La página del producto es
+ * /mi-catalogo/{id}. No usa ningún otro dato del bloque (costos, precios, stock).
+ */
+export function leerCatalogoCopiado(texto) {
+  const bloques = [...String(texto).matchAll(/```json[^\n]*\r?\n([\s\S]*?)\r?\n\s*```/g)].map((m) => m[1]);
+  for (const bloque of bloques) {
+    let datos;
+    try { datos = JSON.parse(bloque); } catch { continue; }
+    if (!Array.isArray(datos?.productos)) continue;
+    const productos = datos.productos
+      .filter((p) => typeof p?.recursoClasificadoId === "string" && typeof p?.nombre === "string")
+      .map((p) => ({ nombre: p.nombre, id: p.recursoClasificadoId }));
+    return { productos, generado: typeof datos.generado === "string" ? datos.generado : null };
+  }
+  return null;
+}
+
+function cargarCatalogo() {
+  const leido = leerCatalogoCopiado(fs.readFileSync(CATALOGO, "utf8"));
+  if (!leido) {
+    usar(`No encontré la lista de productos en ${CATALOGO}.\n` +
+      "Copia de nuevo con Mi catálogo › Más acciones › Copiar catálogo y pega el texto completo, sin cambiarlo.");
+  }
+  if (leido.productos.length === 0) usar(`El catálogo copiado no trae productos: ${CATALOGO}`);
+  return leido;
+}
 
 // ---------- navegador ----------
 
@@ -186,96 +260,49 @@ async function abrirNavegador() {
   if (CDP) {
     const navegador = await chromium.connectOverCDP(CDP);
     const contexto = navegador.contexts()[0];
-    if (!contexto) throw new Error("El Chrome conectado no tiene ninguna ventana abierta.");
+    if (!contexto) throw new Detener("El Chrome conectado no tiene ninguna ventana abierta.");
     const pagina = await contexto.newPage();
     pagina.setDefaultNavigationTimeout(90_000);
-    return { contexto, pagina, cerrar: async () => { await pagina.close().catch(() => {}); await navegador.close().catch(() => {}); } };
+    return { pagina, cerrar: async () => { await pagina.close().catch(() => {}); await navegador.close().catch(() => {}); } };
   }
-  const contexto = await chromium.launchPersistentContext(PERFIL, {
-    ...(NAVEGADOR === "chrome" ? { channel: "chrome" } : {}),
-    headless: false,
-    viewport: { width: 1366, height: 900 },
-    args: ["--disable-blink-features=AutomationControlled"],
-    ignoreDefaultArgs: ["--enable-automation"],
-  }).catch((error) => {
-    if (NAVEGADOR === "chrome" && /chrome|executable/i.test(error.message)) {
-      throw new Error("No encontré Google Chrome. Instálalo, o corre «npx playwright install chromium» y usa --navegador=chromium.");
-    }
-    throw error;
-  });
+  // Google Chrome real con un perfil propio: así se subieron decenas de fotos de catálogos reales.
+  const contexto = await chromium.launchPersistentContext(PERFIL, { channel: "chrome", headless: false })
+    .catch((error) => {
+      if (/chrome|executable/i.test(error.message)) throw new Detener("No encontré Google Chrome. Instálalo y vuelve a correr.");
+      throw error;
+    });
   const pagina = contexto.pages()[0] || await contexto.newPage();
   pagina.setDefaultNavigationTimeout(90_000); // conexiones lentas
-  return { contexto, pagina, cerrar: () => contexto.close().catch(() => {}) };
+  return { pagina, cerrar: () => contexto.close().catch(() => {}) };
 }
 
 /** Solo localhost: el formulario «Con correo y contraseña», como lo llenaría una persona. */
 async function iniciarSesionLocal(pagina) {
-  await pagina.goto(url("/login"), { waitUntil: "domcontentloaded" });
-  const conCorreo = pagina.getByRole("button", { name: /correo y contraseña/i });
+  await pagina.goto(url(PANTALLA.rutaLogin), { waitUntil: "domcontentloaded" });
+  const conCorreo = pagina.getByRole("button", { name: PANTALLA.login.conCorreo });
   if (!(await conCorreo.waitFor({ state: "visible", timeout: 60_000 }).then(() => true).catch(() => false))) return; // ya había sesión
   await conCorreo.click();
-  await pagina.getByLabel(/correo/i).fill(USUARIO);
-  await pagina.getByLabel(/contraseña/i).fill(CLAVE);
-  await pagina.getByRole("button", { name: /iniciar sesión/i }).click();
-  await pagina.getByLabel(/contraseña/i).waitFor({ state: "detached", timeout: 30_000 }).catch(() => {});
+  await pagina.getByLabel(PANTALLA.login.correo).fill(USUARIO);
+  await pagina.getByLabel(PANTALLA.login.clave).fill(CLAVE);
+  await pagina.getByRole("button", { name: PANTALLA.login.entrar }).click();
+  await pagina.getByLabel(PANTALLA.login.clave).waitFor({ state: "detached", timeout: 30_000 }).catch(() => {});
   await pausa(3000);
 }
 
+/** Entra a «Mi catálogo» como el dueño: confirma la sesión. */
+async function entrarAlCatalogo(pagina) {
+  await pagina.goto(url(PANTALLA.rutaCatalogo), { waitUntil: "domcontentloaded" });
+  const titulo = pagina.getByRole("heading", { name: PANTALLA.tituloCatalogo, exact: true });
+  if (!(await titulo.waitFor({ state: "visible", timeout: 90_000 }).then(() => true).catch(() => false))) {
+    throw new Detener(`No se abrió «${PANTALLA.tituloCatalogo}». ¿Iniciaste sesión y elegiste tu negocio? ` +
+      "Si ya lo hiciste y la pantalla se ve distinta: " + PANTALLA_CAMBIO);
+  }
+}
+
 async function negocioActivo(pagina) {
-  const insignia = pagina.getByTestId("entity-badge-trigger").first();
+  const insignia = pagina.locator(PANTALLA.negocioActivo).first();
   if (!(await insignia.waitFor({ state: "visible", timeout: 15_000 }).then(() => true).catch(() => false))) return null;
   return (await insignia.innerText()).replace(/\s+/g, " ").trim();
-}
-
-// ---------- leer «Mi catálogo» ----------
-
-const enlacesProducto = (pagina) => pagina.locator(`a[aria-label^="${PREFIJO_ENLACE}"]`);
-
-async function esperarLista(pagina) {
-  const hasta = Date.now() + 60_000;
-  let anterior = -1;
-  let estable = 0;
-  while (Date.now() < hasta) {
-    const cargando = await pagina.getByLabel("Cargando catálogo").isVisible().catch(() => false);
-    const vacia = await pagina.getByText(/No tienes productos en tu catálogo todavía|No se encontraron resultados/).isVisible().catch(() => false);
-    const n = await enlacesProducto(pagina).count();
-    if (!cargando && (n > 0 || vacia)) {
-      estable = n === anterior ? estable + 1 : 0;
-      if (estable >= 4) return n;
-    }
-    anterior = n;
-    await pausa(500);
-  }
-  throw new Error("«Mi catálogo» no terminó de cargar en 60 segundos.");
-}
-
-async function leerPestana(pagina) {
-  const n = await esperarLista(pagina);
-  if (n === 0) return [];
-  return enlacesProducto(pagina).evaluateAll((enlaces, prefijo) => enlaces.map((a) => ({
-    nombre: (a.getAttribute("aria-label") || "").slice(prefijo.length),
-    enlace: new URL(a.getAttribute("href"), location.href).pathname,
-  })), PREFIJO_ENLACE);
-}
-
-/** Lee la lista nombre → enlace de «Lo que vendo» y «Lo que compro», como la ve el dueño. */
-async function leerCatalogo(pagina) {
-  await pagina.goto(url("/mi-catalogo"), { waitUntil: "domcontentloaded" });
-  const titulo = pagina.getByRole("heading", { name: "Mi catálogo", exact: true });
-  if (!(await titulo.waitFor({ state: "visible", timeout: 90_000 }).then(() => true).catch(() => false))) {
-    throw new Error("No se abrió «Mi catálogo». ¿Iniciaste sesión y elegiste tu negocio?");
-  }
-  const productos = new Map();
-  for (const pestana of ["Lo que vendo", "Lo que compro"]) {
-    const boton = pagina.getByRole("button", { name: pestana, exact: true });
-    if (await boton.isVisible().catch(() => false)) await boton.click();
-    for (const p of await leerPestana(pagina)) productos.set(p.enlace, p);
-  }
-  if (productos.size === 0) {
-    const filas = await pagina.locator("[data-row-id], [data-index]").count();
-    if (filas > 0) throw new Error("La lista se ve en modo celular. Agranda la ventana de Chrome y vuelve a correr.");
-  }
-  return [...productos.values()];
 }
 
 // ---------- plan ----------
@@ -299,80 +326,100 @@ function armarPlan(mapa, catalogo, registro) {
     const archivo = buscarArchivo(fila.archivo);
     if (archivo.error) return { ...base, estado: "no se sube", motivo: archivo.error };
     const hallados = porNombre.get(clave) || [];
-    if (hallados.length === 0) return { ...base, estado: "no se sube", motivo: "no está en Mi catálogo con ese nombre" };
-    if (hallados.length > 1) return { ...base, estado: "no se sube", motivo: `hay ${hallados.length} productos con ese nombre en Mi catálogo` };
+    if (hallados.length === 0) return { ...base, estado: "no se sube", motivo: "no está en el catálogo copiado con ese nombre" };
+    if (hallados.length > 1) return { ...base, estado: "no se sube", motivo: `hay ${hallados.length} productos con ese nombre en el catálogo` };
     const [producto] = hallados;
-    const id = url(producto.enlace);
+    if (!/^[A-Za-z0-9_-]+$/.test(producto.id)) return { ...base, estado: "no se sube", motivo: "el catálogo copiado trae un enlace raro para este producto" };
+    const enlace = PANTALLA.rutaProducto(producto.id);
+    const id = url(enlace);
+    const comun = { ...base, nombreWeb: producto.nombre, enlace, id, ruta: archivo.ruta };
     const previo = registro.items[id];
-    if (previo?.ok && !REHACER) return { ...base, nombreWeb: producto.nombre, enlace: producto.enlace, id, ruta: archivo.ruta, estado: "ya subida", motivo: `el ${previo.en.slice(0, 10)}` };
-    return { ...base, nombreWeb: producto.nombre, enlace: producto.enlace, id, ruta: archivo.ruta, estado: "lista", motivo: "" };
+    if (previo?.ok && !REHACER) return { ...comun, estado: "ya subida", motivo: `el ${previo.en.slice(0, 10)}` };
+    return { ...comun, estado: "lista", motivo: "" };
   });
 }
 
 // ---------- un producto ----------
 
-/** Abre el producto y exige el botón «Cambiar imagen de {nombre}» exacto: si no aparece, no es la pantalla correcta. */
+const botonFoto = (pagina, prefijo, nombre) => pagina.getByRole("button", { name: prefijo + nombre, exact: true });
+const escaparRegex = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Abre el producto y exige la pantalla esperada: el botón de la foto («Agregar
+ * foto de …» o «Cambiar imagen de …») con el nombre exacto y un único selector
+ * de archivo. Devuelve el botón y la foto que muestra ahora, o el motivo por el
+ * que no se reconoce la pantalla.
+ */
 async function abrirProducto(pagina, item) {
   await pagina.goto(url(item.enlace), { waitUntil: "domcontentloaded" });
-  const boton = pagina.getByRole("button", { name: `Cambiar imagen de ${item.nombreWeb}`, exact: true });
-  try {
-    await boton.waitFor({ state: "visible", timeout: ESPERA_PRODUCTO_MS });
-  } catch {
-    return null;
+  const [primero, ...resto] = PANTALLA.botonesFoto.map((p) => botonFoto(pagina, p, item.nombreWeb));
+  const cualquiera = resto.reduce((acc, b) => acc.or(b), primero);
+  const visible = await cualquiera.first().waitFor({ state: "visible", timeout: ESPERA_PRODUCTO_MS }).then(() => true).catch(() => false);
+  if (!visible) {
+    // Un botón de foto con otro nombre: es otro producto u otro negocio.
+    const otro = pagina.getByRole("button", { name: new RegExp(`^(${PANTALLA.botonesFoto.map(escaparRegex).join("|")})`) });
+    if (await otro.count()) {
+      return { motivo: `«${item.nombreWeb}» no abrió: la pantalla muestra otro producto. ¿Está activo el negocio correcto y el catálogo copiado es de ese negocio?` };
+    }
+    return { motivo: `«${item.nombreWeb}» no muestra el botón para su foto. ¿Está activo el negocio correcto? Si lo está: ${PANTALLA_CAMBIO}` };
   }
-  return boton;
+  const entradas = await pagina.locator(PANTALLA.selectorArchivo).count();
+  if (entradas !== 1) return { motivo: `«${item.nombreWeb}»: se esperaba 1 selector de archivo y hay ${entradas}. ${PANTALLA_CAMBIO}` };
+  const boton = cualquiera.first();
+  const srcAntes = await fotoDe(boton, item.nombreWeb).getAttribute("src", { timeout: 1000 }).catch(() => null);
+  return { boton, srcAntes };
 }
 
-const fotoDe = (boton, nombre) => boton.locator("xpath=..").getByAltText(nombre, { exact: true }).first();
+/** La foto vive junto a su botón: <img alt="{nombre}">. */
+const fotoDe = (boton, nombre) => boton.locator("xpath=..").locator(PANTALLA.foto(nombre)).first();
 
-async function subirFoto(pagina, boton, item) {
-  const entradas = pagina.locator('input[type="file"]');
-  const cuantas = await entradas.count();
-  if (cuantas !== 1) return { resultado: "error", detalle: `se esperaba 1 selector de archivo y hay ${cuantas}` };
-  const foto = fotoDe(boton, item.nombreWeb);
-  const anterior = await foto.getAttribute("src", { timeout: 1000 }).catch(() => null);
-  const error = pagina.getByText(AVISO_ERROR).first();
-  const exito = pagina.getByText("Imagen actualizada", { exact: true });
-  const operaciones = pagina.getByRole("button", { name: "Ver operaciones de catálogo", exact: true });
+/** Un aviso de error en la ficha corta la espera; nunca se usa un aviso para dar algo por bueno. */
+async function avisoDeError(pagina, item) {
+  const error = pagina.getByRole("alert").filter({ hasText: PANTALLA.avisoError }).first();
+  if (await error.isVisible().catch(() => false)) return (await error.innerText().catch(() => "")).trim() || "la pantalla avisó que no pudo guardar la imagen";
+  const fila = pagina.getByText(PANTALLA.operacionFallida, { exact: true }).first();
+  if (await fila.isVisible().catch(() => false)) return `la pantalla dice «${PANTALLA.operacionFallida}» para «${item.nombreWeb}»`;
+  return null;
+}
 
-  await entradas.setInputFiles(item.ruta); // adjuntar, sin abrir la ventana de archivos
-
+/**
+ * Adjunta el archivo y espera a que la propia pantalla termine de guardar
+ * («Guardando imagen…» desaparece). No da nada por bueno: eso lo decide
+ * fotoSeVe() al recargar. Recargar antes cortaría la subida.
+ */
+async function subirFoto(pagina, item) {
+  await pagina.locator(PANTALLA.selectorArchivo).setInputFiles(item.ruta); // adjuntar, sin abrir la ventana de archivos
+  const guardando = pagina.getByText(PANTALLA.guardando).first();
   const hasta = Date.now() + ESPERA_SUBIDA_MS;
+  let quieto = 0;
+  await pausa(1000);
   while (Date.now() < hasta) {
-    if (await error.isVisible().catch(() => false)) {
-      return { resultado: "error", detalle: (await error.innerText().catch(() => "")) || "la app avisó que no pudo guardar la imagen" };
-    }
-    const actual = await foto.getAttribute("src", { timeout: 500 }).catch(() => null);
-    // Una foto nueva en pantalla separa esta subida de avisos anteriores; el
-    // guardado lo confirma la cola de operaciones («Imagen · Guardado»).
-    if (actual && actual !== anterior) {
-      if (await operaciones.isVisible().catch(() => false)) {
-        if ((await operaciones.getAttribute("aria-expanded")) !== "true") await operaciones.click();
-        const panel = pagina.getByRole("dialog").filter({ has: pagina.getByText(item.nombreWeb, { exact: true }) }).first();
-        const fila = panel.getByText(item.nombreWeb, { exact: true }).first().locator("..");
-        if (await fila.getByText("Imagen · No se guardó", { exact: true }).isVisible().catch(() => false)) {
-          return { resultado: "error", detalle: "la cola de operaciones dice «Imagen · No se guardó»" };
-        }
-        if (await fila.getByText("Imagen · Guardado", { exact: true }).isVisible().catch(() => false)) return { resultado: "ok" };
-      } else if (await exito.isVisible().catch(() => false)) {
-        return { resultado: "ok" };
-      }
-    }
+    const error = await avisoDeError(pagina, item);
+    if (error) return { error };
+    quieto = (await guardando.isVisible().catch(() => false)) ? 0 : quieto + 1;
+    if (quieto >= 8) return {}; // 2 segundos sin «Guardando imagen…»
     await pausa(250);
   }
-  return { resultado: "tiempo", detalle: "no confirmó el guardado en 2 minutos" };
+  return { error: "la pantalla siguió guardando más de 2 minutos" };
 }
 
-/** La subida puede salir bien y la foto no verse: se recarga el producto y se exige la foto cargada. */
-async function fotoSeVe(pagina, item) {
-  const boton = await abrirProducto(pagina, item);
-  if (!boton) return false;
-  const foto = fotoDe(boton, item.nombreWeb);
+/**
+ * La única prueba de éxito: se recarga el producto, el botón pasa a «Cambiar
+ * imagen de {nombre}» y su foto carga (ancho mayor que cero) y es otra que antes.
+ */
+async function fotoSeVe(pagina, item, srcAntes) {
   const hasta = Date.now() + ESPERA_FOTO_MS;
   while (Date.now() < hasta) {
-    const carga = await foto.evaluate((img) => img.complete && img.naturalWidth > 0).catch(() => false);
-    if (carga) return true;
-    await pausa(1000);
+    await pagina.goto(url(item.enlace), { waitUntil: "domcontentloaded" });
+    const boton = botonFoto(pagina, PANTALLA.botonesFoto.at(-1), item.nombreWeb);
+    if (await boton.waitFor({ state: "visible", timeout: ESPERA_PRODUCTO_MS }).then(() => true).catch(() => false)) {
+      const foto = fotoDe(boton, item.nombreWeb);
+      for (let i = 0; i < 10; i += 1) {
+        const estado = await foto.evaluate((img) => ({ carga: img.complete && img.naturalWidth > 0, src: img.getAttribute("src") })).catch(() => null);
+        if (estado?.carga && estado.src !== srcAntes) return true;
+        await pausa(1000);
+      }
+    }
   }
   return false;
 }
@@ -380,10 +427,10 @@ async function fotoSeVe(pagina, item) {
 async function diagnostico(pagina, item, motivo) {
   const captura = path.join(FOTOS, `diagnostico-${slug(item.producto)}.png`);
   await pagina.screenshot({ path: captura, fullPage: true }).catch(() => {});
-  return `${motivo}. Captura: ${captura}`;
+  return new Detener(`${motivo}\nCaptura: ${captura}`);
 }
 
-// ---------- principal ----------
+// ---------- informe ----------
 
 function imprimirPlan(plan) {
   const ancho = Math.min(40, Math.max(10, ...plan.map((p) => p.producto.length)));
@@ -393,36 +440,61 @@ function imprimirPlan(plan) {
   }
 }
 
+function imprimirSinEmparejar(catalogo, mapa) {
+  const enMapa = new Set(mapa.map((f) => normalizar(f.producto)));
+  const sueltos = catalogo.filter((p) => !enMapa.has(normalizar(p.nombre))).map((p) => p.nombre).sort((a, b) => a.localeCompare(b, "es"));
+  if (sueltos.length === 0) return;
+  const MAX = 60;
+  console.log(`\nProductos del catálogo que no están en el mapa (${sueltos.length}); sirven para corregir nombres del mapa:`);
+  for (const nombre of sueltos.slice(0, MAX)) console.log(`  ${nombre}`);
+  if (sueltos.length > MAX) console.log(`  … y ${sueltos.length - MAX} más`);
+}
+
+async function ofrecerBorrarPerfil() {
+  if (CDP || !fs.existsSync(PERFIL)) return;
+  const respuesta = await preguntar("\n¿Borro el perfil de Chrome que guarda tu sesión? (s/n) ");
+  if (normalizar(respuesta) === "s") {
+    fs.rmSync(PERFIL, { recursive: true, force: true });
+    console.log("Perfil borrado. La próxima vez inicias sesión de nuevo.");
+  } else {
+    console.log(`Se queda en ${PERFIL}. Bórralo cuando termines: guarda tu sesión de Finangher.`);
+  }
+}
+
+// ---------- principal ----------
+
 async function main() {
   const mapa = leerMapa();
+  const { productos: catalogo, generado } = cargarCatalogo();
   const registro = leerRegistro();
-  const { pagina, cerrar } = await abrirNavegador();
   let salida = 0;
+  let navegador;
+  let hechas = 0;
   try {
+    navegador = await abrirNavegador();
+    const { pagina } = navegador;
     if (USUARIO) {
       await iniciarSesionLocal(pagina);
     } else {
-      await pagina.goto(url("/mi-catalogo"), { waitUntil: "domcontentloaded" });
-      await esperarEnter(
+      await pagina.goto(url(PANTALLA.rutaCatalogo), { waitUntil: "domcontentloaded" });
+      await preguntar(
         `\n${APLICAR ? "MODO SUBIR" : "SIMULACIÓN (no sube nada)"} · ${BASE.origin} · ${mapa.length} filas en el mapa\n` +
         "En la ventana de Chrome: inicia sesión y deja activo tu negocio.\n" +
         "Cuando veas tu catálogo, vuelve aquí y presiona Enter. ");
     }
 
-    const catalogo = await leerCatalogo(pagina);
+    await entrarAlCatalogo(pagina);
     const negocio = await negocioActivo(pagina);
-    console.log(`\nNegocio activo: ${negocio ?? "(no se pudo leer)"} · ${catalogo.length} productos en Mi catálogo`);
-    // Los nombres tal como los muestra Finangher: sirven para corregir el mapa.
-    const comillas = (t) => `"${String(t).replace(/"/g, '""')}"`;
-    fs.writeFileSync(path.join(FOTOS, "catalogo-leido.csv"),
-      `producto\n${catalogo.map((p) => comillas(p.nombre)).sort().join("\n")}\n`);
+    console.log(`\nNegocio activo: ${negocio ?? "(no se pudo leer)"} · ${catalogo.length} productos en el catálogo copiado` +
+      (generado ? ` (copiado el ${generado.slice(0, 10)})` : ""));
     if (NEGOCIO && (!negocio || !normalizar(negocio).includes(normalizar(NEGOCIO)))) {
-      throw new Error(`El negocio activo no es «${NEGOCIO}». Cámbialo en Finangher y vuelve a correr.`);
+      throw new Detener(`El negocio activo no es «${NEGOCIO}». Cámbialo en Finangher y vuelve a correr.`);
     }
 
     const plan = armarPlan(mapa, catalogo, registro);
     console.log(`\nPlan (${APLICAR ? "subir" : "simulación"}):`);
     imprimirPlan(plan);
+    imprimirSinEmparejar(catalogo, mapa);
 
     const listas = plan.filter((p) => p.estado === "lista");
     const cuenta = {};
@@ -430,22 +502,19 @@ async function main() {
     for (const p of plan.filter((x) => x.estado !== "lista")) sumar(p.estado);
 
     console.log(APLICAR ? "\nSubiendo:" : "\nComprobando que cada producto abre (no se sube nada):");
-    let hechas = 0;
     for (const item of listas) {
       if (APLICAR && hechas >= LIMITE) { sumar("pendiente (límite)"); continue; }
-      const boton = await abrirProducto(pagina, item);
-      if (!boton) {
-        throw new Error(await diagnostico(pagina, item, `«${item.nombreWeb}» no abrió con su botón «Cambiar imagen». ¿Está activo el negocio correcto?`));
-      }
+      const { boton, srcAntes, motivo } = await abrirProducto(pagina, item);
+      if (!boton) throw await diagnostico(pagina, item, motivo);
       if (!APLICAR) {
         sumar("se subiría");
         console.log(`  ${item.producto}: abre bien`);
         continue;
       }
-      const { resultado, detalle } = await subirFoto(pagina, boton, item);
-      if (resultado !== "ok") throw new Error(await diagnostico(pagina, item, `«${item.nombreWeb}»: ${detalle}. Se detiene sin seguir`));
-      if (!(await fotoSeVe(pagina, item))) {
-        throw new Error(await diagnostico(pagina, item, `«${item.nombreWeb}»: se guardó, pero la foto no se ve. Revisa el producto y corre de nuevo con --rehacer`));
+      const { error } = await subirFoto(pagina, item);
+      if (error) throw await diagnostico(pagina, item, `«${item.nombreWeb}»: ${error}. Se detiene sin seguir.`);
+      if (!(await fotoSeVe(pagina, item, srcAntes))) {
+        throw await diagnostico(pagina, item, `«${item.nombreWeb}»: se guardó, pero la foto no se ve. Revisa el producto y corre de nuevo con --rehacer.`);
       }
       registro.items[item.id] = { ok: true, producto: item.nombreWeb, archivo: path.basename(item.ruta), en: new Date().toISOString() };
       guardarRegistro(registro);
@@ -459,15 +528,17 @@ async function main() {
     if (!APLICAR && listas.length > 0) console.log("Siguiente paso, el piloto: el mismo comando con --apply --limit=3");
     if (APLICAR && cuenta["pendiente (límite)"]) console.log("Revisa esas fotos en Mi catálogo; si están bien, corre con --apply para el resto.");
   } catch (error) {
-    console.error(`\nSE DETUVO: ${error.message}`);
-    if (!/Captura:/.test(error.message)) {
+    const mensaje = hechas > 0 ? error.message.replace("no se subió nada", "no se subió esta foto") : error.message;
+    console.error(`\nSE DETUVO: ${mensaje}`);
+    if (hechas > 0) console.error(`Las ${hechas} fotos anteriores sí quedaron subidas y anotadas en fotos-subidas.json.`);
+    if (!(error instanceof Detener) && navegador) {
       const captura = path.join(FOTOS, "diagnostico-detenido.png");
-      if (await pagina.screenshot({ path: captura, fullPage: true }).then(() => true).catch(() => false)) console.error(`Captura: ${captura}`);
+      if (await navegador.pagina.screenshot({ path: captura, fullPage: true }).then(() => true).catch(() => false)) console.error(`Captura: ${captura}`);
     }
     salida = 1;
   } finally {
-    await cerrar();
-    if (!CDP) console.log(`\nAl terminar, borra ${PERFIL}: guarda tu sesión de Finangher.`);
+    if (navegador) await navegador.cerrar();
+    await ofrecerBorrarPerfil();
   }
   process.exit(salida);
 }

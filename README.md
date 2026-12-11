@@ -409,8 +409,9 @@ y una florería, entre otros.
   [finangher.com/precios](https://finangher.com/precios)).
 - **Fotos:** revisas qué foto va en cada producto y se suben una por una por
   la pantalla, comprobando que cada foto se vea: pocas, Claude con tu
-  navegador; muchas, un script que corres en tu computadora, empezando por 3
-  de prueba.
+  navegador; muchas, un script que corres en tu computadora con el texto de
+  «Copiar catálogo» (trae tus costos: se queda en tu computadora), empezando
+  por 3 de prueba.
 - **No pide ni escribe contraseñas.** Tú inicias sesión; Claude opera tu sesión.
 - Al terminar te devuelve tu lista con el estado de cada fila.
 
@@ -437,8 +438,8 @@ cp -r skills-finangher/organizar-catalogo ~/.claude/skills/
 ```
 
 No tiene dependencias que instalar: son instrucciones para Claude. Solo para
-subir muchas fotos con el script hace falta, una vez, `npm i playwright` en la
-carpeta de la skill (detalle en la propia skill).
+subir muchas fotos con el script hacen falta Google Chrome y, una vez,
+`npm i playwright` en la carpeta de la skill (detalle en la propia skill).
 
 ### Usar
 

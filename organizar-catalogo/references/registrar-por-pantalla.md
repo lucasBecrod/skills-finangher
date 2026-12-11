@@ -129,10 +129,34 @@ Se registran al final, cuando todas las piezas ya existen en Mi catálogo.
 
 ## Fotos
 
-- En el producto, **Cambiar imagen**. Una por una.
-- Si falla al crear el producto, crear sin foto y agregarla después, al editar.
+Claude necesita un navegador que pueda **adjuntar un archivo** de la
+computadora del dueño (por ejemplo, Claude con su extensión para Chrome, que ya
+trae la sesión iniciada). No se pide ni se copia nada de la sesión.
+
+Por cada producto de la lista producto → foto que el dueño aprobó:
+
+1. Abrir el producto en **Mi catálogo**.
+2. **Comprobar que es la pantalla correcta:** el botón dice **Cambiar imagen
+   de «nombre del producto»**, con el nombre exacto de la lista, y el negocio
+   activo es el del dueño. Si no coincide, detenerse: no se sube nada.
+3. Adjuntar el archivo en el selector de imagen. No hacer clic en el botón:
+   abre la ventana de archivos del sistema, que el agente no maneja.
+4. **Esperar a que la foto aparezca en el producto.** El aviso «Imagen
+   actualizada» dura segundos y no prueba nada; lo que cuenta es la foto
+   visible. Si la pantalla dice «No se pudo actualizar la imagen», detenerse y
+   decirlo con el nombre del producto.
+5. Marcar el producto como hecho en el archivo y pasar al siguiente.
+
+Al terminar, abrir **Mi catálogo** y revisar que ninguna foto se vea rota.
+
+- Si la foto falla al crear el producto, crear sin foto y agregarla después,
+  al editar.
 - Un producto tomado del catálogo global ya trae foto: **abrirla y mirar qué
-  muestra**.
+  muestra**. No se le sube otra salvo que el dueño lo pida.
+- Si el producto ya tenía foto, la nueva la reemplaza: confirmarlo con el
+  dueño antes.
+- Mientras la tienda no esté publicada, la foto se ve dentro de la app del
+  dueño, no en la tienda.
 
 ## Lo que se crea nace privado
 

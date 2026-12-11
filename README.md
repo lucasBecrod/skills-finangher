@@ -407,6 +407,8 @@ y una florería, entre otros.
   Finangher lo revisa y lo carga. Cuesta S/ 99 como servicio suelto y va
   incluido en la puesta en marcha (detalle en
   [finangher.com/precios](https://finangher.com/precios)).
+- **Fotos:** revisas qué foto va en cada producto y Claude las sube una por
+  una por la pantalla, comprobando que cada foto se vea.
 - **No pide ni escribe contraseñas.** Tú inicias sesión; Claude opera tu sesión.
 - Al terminar te devuelve tu lista con el estado de cada fila.
 

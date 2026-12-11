@@ -7,11 +7,11 @@ description: >
   (unidad y caja, kilo y saco, talla y color, conjuntos con sus piezas,
   servicios), cierra las dudas con el dueño y entrega un archivo de catálogo
   organizado. Los catálogos chicos los registra en Finangher con la sesión del
-  dueño, empezando por 3 productos de prueba; los grandes los carga el equipo
-  de Finangher con ese archivo. Usar cuando pidan "organiza mi catálogo",
+  dueño, empezando por 3 productos de prueba, y les pone sus fotos por la
+  pantalla; los grandes los carga el equipo de Finangher con ese archivo. Usar cuando pidan "organiza mi catálogo",
   "carga mis productos", "pasa mi lista de precios a Finangher", "sube mi Excel
   de productos", "tengo mis productos en un cuaderno", "cómo cargo tallas y
-  colores", "ordena mis productos por categorías". No inventa precios, no
+  colores", "ordena mis productos por categorías", "ponle fotos a mis productos". No inventa precios, no
   vuelve a crear lo que ya está cargado y no guarda nada sin el «sí» del dueño.
 ---
 
@@ -273,11 +273,21 @@ pantalla.
 
 ## Paso 6 · Fotos
 
+Las fotos las sube Claude por la pantalla, con la sesión del dueño, una tras
+otra: abre cada producto y le pone su foto, como lo haría una persona. Así se
+subieron las 28 fotos de un catálogo real sin un solo error. Cómo hacerlo:
+[references/registrar-por-pantalla.md § Fotos](references/registrar-por-pantalla.md#fotos).
+
+- **Antes de subir, emparejar.** Una lista de dos columnas, producto y archivo
+  de foto, que el dueño revisa. Una foto en el producto equivocado se ve
+  delante de los clientes.
+- **Tres de prueba,** el dueño las mira, y después el resto por tandas de tres
+  o cuatro.
+- **Se comprueba que la foto se ve,** no que apareció el aviso de guardado.
 - Un producto reutilizado del catálogo global llega con su foto. **Se
-  verifica qué muestra** antes de darla por buena.
-- Las demás fotos se suben **una por una**, dentro de cada producto. No hay
-  subida de fotos en bloque.
+  verifica qué muestra** antes de darla por buena, y no se le sube otra.
 - **La foto es del producto, no de la página del catálogo** del proveedor.
+- Se sube el archivo original (JPG, PNG o WebP): Finangher lo comprime solo.
 - La foto de otra medida sirve si es el mismo producto. No se generan ni se
   retocan fotos que cambien lo que el cliente recibe (un estampado, un color).
 - Una variante sin foto propia usa la del producto principal.
@@ -346,7 +356,8 @@ negocio, a su ficha `~/.finangher/negocio.md`.
 
 ## Lo que esta skill no hace
 
-- **No sube fotos en bloque** ni diseña fotos de producto.
+- **No sube fotos sin revisar el emparejamiento** producto → foto con el
+  dueño, ni genera o retoca fotos de producto.
 - **No carga cientos o miles de productos por pantalla.** Para eso entrega el
   archivo organizado y lo carga el equipo de Finangher.
 - **No inventa precios, pesos, contenidos ni códigos.**

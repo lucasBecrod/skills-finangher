@@ -403,8 +403,10 @@ y una florería, entre otros.
   sobre tu archivo viejo.
 - **Catálogo chico:** Claude lo registra en tu Finangher con tu sesión,
   empezando por 3 productos de prueba que tú revisas.
-- **Catálogo grande:** envías el archivo organizado a Finangher y el equipo lo
-  carga.
+- **Catálogo grande:** escríbenos, envías el archivo organizado y el equipo de
+  Finangher lo revisa y lo carga. Cuesta S/ 99 como servicio suelto y va
+  incluido en la puesta en marcha (detalle en
+  [finangher.com/precios](https://finangher.com/precios)).
 - **No pide ni escribe contraseñas.** Tú inicias sesión; Claude opera tu sesión.
 - Al terminar te devuelve tu lista con el estado de cada fila.
 

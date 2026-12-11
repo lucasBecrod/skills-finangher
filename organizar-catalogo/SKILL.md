@@ -66,6 +66,12 @@ Para el camino C, el dueño escribe a Finangher por el enlace **Soporte** del
 menú de la app, o desde [finangher.com/precios](https://finangher.com/precios),
 y adjunta el archivo organizado. Claude no envía el archivo por su cuenta.
 
+**Cuánto cuesta el camino C:** la carga de catálogo es un servicio suelto de
+**S/ 99** (incluye revisar el archivo y subir el catálogo). Va incluida en la
+**puesta en marcha de S/ 314** para quien empieza con Finangher. El precio
+vigente está siempre en [finangher.com/precios](https://finangher.com/precios);
+si cambia, manda esa página. Los caminos A y B no tienen costo.
+
 ## Qué necesita el agente
 
 - **La fuente**, tal como la tiene el dueño: Excel, CSV, PDF, foto de un

@@ -183,7 +183,8 @@ Con la sesión del cajero (o pidiéndole una captura):
 | Lo que se ve | Qué significa |
 |---|---|
 | «Venta pendiente de envío» unos segundos | Normal: la venta se guardó en el equipo y espera la confirmación. Pasa a «¡Venta Exitosa!». Si se queda así mucho rato, revisar la conexión antes de volver a vender lo mismo |
-| En Vender solo aparece «Efectivo» | El Yape de la sucursal existe como cuenta pero todavía no es una forma de cobro (ver «Por comprobar») |
+| En Vender solo aparece «Efectivo» | El Yape de la sucursal existe como cuenta, pero hoy la forma de cobro Yape es **una por negocio**: «Configurar Yape» elige una sola cuenta de destino. Un Yape por sucursal todavía no se puede ofrecer al cobrar |
+| Tras «Aceptar y entrar» aparece otro diálogo «Entrar» | Hay que pulsarlo. Si se cierra sin pulsar, el cajero queda en su espacio personal y parece que no tiene acceso |
 | «Elige desde qué sucursal vendes» | Quien vende tiene todo el negocio: debe elegir el local antes de cobrar |
 | El cajero ve en Transferir cuentas de otras sucursales | Es a propósito: el destino de una transferencia puede ser cualquier cuenta del negocio. El saldo de esas cuentas no se le muestra |
 | El carrito de un usuario aparece en la sesión de otro | Pasa al compartir el mismo navegador. Que cada cajero vacíe el carrito antes de cerrar sesión |
@@ -198,11 +199,15 @@ Con la sesión del cajero (o pidiéndole una captura):
 
 ## Por comprobar
 
-- Que el **Yape de cada sucursal** se ofrezca al cobrar solo en su sucursal,
-  configurándolo en **Cómo te pagan** con la cuenta de esa sucursal como
-  destino.
+- **Yape por sucursal al cobrar.** Hoy la forma de cobro Yape apunta a una
+  sola cuenta del negocio. Mientras Finangher no permita una por sucursal, el
+  Yape de cada local se registra con **Transferir** o se cobra en la cuenta
+  compartida.
 - Que **Inicio y Operaciones** del cajero muestren solo los movimientos de su
   sucursal. Hoy un cajero ve los movimientos de todo el negocio; el cambio
   está en camino en Finangher.
-- Una venta a crédito de un cajero sin el permiso «Deudas por cobrar».
+- **Vender a crédito:** el permiso «Deudas por cobrar» no impide que un cajero
+  fíe; solo decide si ve las deudas. Avisarle al dueño.
+- **Abrir cuenta no avisa si el nombre se repite:** revisar la lista antes de
+  crear para no tener dos «Caja Centro».
 - El flujo completo en el teléfono.

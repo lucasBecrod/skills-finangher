@@ -71,8 +71,10 @@ las dependencias (ver README del repositorio). Devuelve JSON:
 - Si el estado es «En destino», recordar que el retiro en agencia pide la clave
   de seguridad y que hay plazo de recojo.
 - Shalom también publica avisos fuera de las cuatro etapas, como «Demora de
-  envíos». Llegan con `aviso` (la indicación de Shalom) y sin fecha: decir que
-  hay una demora y pasar esa indicación. No significa que el paquete llegó.
+  envíos». Llegan con `aviso` (la indicación de Shalom) y sin fecha: decir el
+  `estado` tal como lo publica Shalom y pasar esa indicación, sin interpretarlo
+  ni afirmar que el paquete llegó. Si `aviso` viene en `null`, decir solo el
+  estado.
 - `estado_desde` es la fecha desde la que rige el estado actual, no la de registro
   del envío. Solo «Entregado» significa que alguien lo recogió.
 - Las fechas son las que publica Shalom; no corregirlas ni completarlas.

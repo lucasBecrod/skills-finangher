@@ -95,10 +95,14 @@ async function salir(codigo, datos) {
 
     // El estado es el título que publica Shalom, nunca la barra de avance: sus
     // tramos llevan el mismo color estén o no completos.
-    const estado = leido.titulo;
+    // Se compara sin distinguir mayúsculas: el texto leído depende del CSS.
+    const etapa = ETAPAS.find((e) => e.toLowerCase() === leido.titulo.toLowerCase());
+    const estado = etapa || leido.titulo;
     // Fuera de las cuatro etapas hay avisos («Demora de envíos»): traen una
     // indicación útil, pero su fecha es la provisional, no la del aviso.
-    const esEtapa = ETAPAS.includes(estado);
+    const esEtapa = Boolean(etapa);
+    // Un aviso que trae un documento de identidad no se muestra sin pedirlo.
+    const nombraPersona = /\bDNI\b|\b\d{8,12}\b/i.test(leido.detalle || '');
 
     const fecha = (t) => (t && t.match(/(\d{2}\/\d{2}\/\d{2}) a las (\d{2}:\d{2})/)) || null;
     const desde = esEtapa ? fecha(leido.desde) : null;
@@ -111,7 +115,7 @@ async function salir(codigo, datos) {
       etapas: ETAPAS,
       estado_desde: desde ? `${desde[1]} ${desde[2]}` : null,
       entregado_el: entrega ? `${entrega[1]} ${entrega[2]}` : null,
-      ...(esEtapa ? {} : { aviso: leido.detalle }),
+      ...(esEtapa ? {} : { aviso: nombraPersona ? null : leido.detalle }),
       // El detalle de Shalom nombra a quien recogió y su DNI: solo bajo pedido explícito.
       ...(banderas.has('--con-destinatario') ? { detalle: leido.detalle } : {}),
     });

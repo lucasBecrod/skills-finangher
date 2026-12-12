@@ -48,9 +48,8 @@ las dependencias (ver README del repositorio). Devuelve JSON:
   "orden": "100000000",
   "ok": true,
   "estado": "Entregado",
-  "etapa": "Entregado",
   "etapas": ["En origen", "En tránsito", "En destino", "Entregado"],
-  "registrado_el": "01/03/26 10:15",
+  "estado_desde": "04/03/26 16:40",
   "entregado_el": "04/03/26 16:40"
 }
 ```
@@ -59,7 +58,7 @@ las dependencias (ver README del repositorio). Devuelve JSON:
 |---|---|---|
 | `0` | Encontrado | Responder con `estado` y la fecha |
 | `3` | Orden no encontrada | Pedir que revisen número y código del ticket |
-| `4` | La página cambió o no respondió | Decir que no se pudo consultar; no inventar estado |
+| `4` | La página cambió, no respondió o no mostró el estado | Decir que no se pudo consultar; no inventar estado |
 | `2` | Datos mal formados | Corregir el número o el código |
 
 ## Cómo responder
@@ -71,6 +70,11 @@ las dependencias (ver README del repositorio). Devuelve JSON:
   cuando el vendedor lo pide en privado, nunca en un grupo.
 - Si el estado es «En destino», recordar que el retiro en agencia pide la clave
   de seguridad y que hay plazo de recojo.
+- Shalom también publica avisos fuera de las cuatro etapas, como «Demora de
+  envíos». Llegan con `aviso` (la indicación de Shalom) y sin fecha: decir que
+  hay una demora y pasar esa indicación. No significa que el paquete llegó.
+- `estado_desde` es la fecha desde la que rige el estado actual, no la de registro
+  del envío. Solo «Entregado» significa que alguien lo recogió.
 - Las fechas son las que publica Shalom; no corregirlas ni completarlas.
 
 ## Límites conocidos

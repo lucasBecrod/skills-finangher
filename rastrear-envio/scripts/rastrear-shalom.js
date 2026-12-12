@@ -63,6 +63,25 @@ async function salir(codigo, datos) {
       });
     }
 
+    // Shalom responde en dos pasos: primero pinta la tarjeta con el título vacío
+    // y una fecha provisional; el estado real llega después, en otra respuesta.
+    // Leer antes de que haya título devuelve un estado falso.
+    const tarjeta = encontrada.locator('xpath=ancestor::*[4]');
+    const conEstado = await tarjeta
+      .locator('.text-4xl')
+      .filter({ hasText: /\S/ })
+      .first()
+      .waitFor({ timeout: 30000 })
+      .then(() => true, () => false);
+    if (!conEstado) {
+      await salir(4, {
+        ...base,
+        ok: false,
+        error: 'sin_estado',
+        mensaje: 'Shalom encontró la orden pero no mostró su estado: no se pudo consultar.',
+      });
+    }
+
     const leido = await encontrada.evaluate((nodo) => {
       let tarjeta = nodo;
       for (let i = 0; i < 4 && tarjeta.parentElement; i += 1) tarjeta = tarjeta.parentElement;
@@ -71,34 +90,28 @@ async function salir(codigo, datos) {
         titulo: texto(tarjeta.querySelector('.text-4xl')),
         detalle: texto(tarjeta.querySelector('p.text-silver-title')),
         desde: texto(nodo.nextElementSibling),
-        tramos_completos: tarjeta.querySelectorAll('.bg-red-600').length,
-        tramos_totales: tarjeta.querySelectorAll('.relative .absolute > div').length,
       };
     });
 
-    const etapaPorBarra = leido.tramos_totales === 3 ? ETAPAS[leido.tramos_completos] : null;
-    const estado = leido.titulo || etapaPorBarra;
-    if (!estado) {
-      await salir(4, {
-        ...base,
-        ok: false,
-        error: 'pagina_cambio',
-        mensaje: 'No se pudo leer el estado: la página de Shalom cambió.',
-      });
-    }
+    // El estado es el título que publica Shalom, nunca la barra de avance: sus
+    // tramos llevan el mismo color estén o no completos.
+    const estado = leido.titulo;
+    // Fuera de las cuatro etapas hay avisos («Demora de envíos»): traen una
+    // indicación útil, pero su fecha es la provisional, no la del aviso.
+    const esEtapa = ETAPAS.includes(estado);
 
     const fecha = (t) => (t && t.match(/(\d{2}\/\d{2}\/\d{2}) a las (\d{2}:\d{2})/)) || null;
-    const registrado = fecha(leido.desde);
+    const desde = esEtapa ? fecha(leido.desde) : null;
     const entrega = estado === 'Entregado' ? fecha(leido.detalle) : null;
 
     await salir(0, {
       ...base,
       ok: true,
       estado,
-      etapa: etapaPorBarra || estado,
       etapas: ETAPAS,
-      registrado_el: registrado ? `${registrado[1]} ${registrado[2]}` : null,
+      estado_desde: desde ? `${desde[1]} ${desde[2]}` : null,
       entregado_el: entrega ? `${entrega[1]} ${entrega[2]}` : null,
+      ...(esEtapa ? {} : { aviso: leido.detalle }),
       // El detalle de Shalom nombra a quien recogió y su DNI: solo bajo pedido explícito.
       ...(banderas.has('--con-destinatario') ? { detalle: leido.detalle } : {}),
     });

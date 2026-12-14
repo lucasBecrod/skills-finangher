@@ -7,6 +7,7 @@ la raíz de este repositorio.
 | Skill | Qué hace | Qué le falta |
 |---|---|---|
 | [`declarar-renta-personal`](declarar-renta-personal/) | Acompaña a una persona (no a un negocio) en su declaración anual de renta en SUNAT y en el pedido de devolución. | Que Finangher la pruebe de punta a punta en una campaña de renta. |
+| [`despachar-en-tanda`](despachar-en-tanda/) | Prepara el despacho del día cuando salen varios pedidos por agencia: revisa los de hoy, señala los que tienen un dato malo y los repetidos, pregunta por los atrasados y deja descargados el archivo de carga masiva (hoy solo Shalom) y los rótulos. Solo revisa y descarga; no edita pedidos ni emite nada. | Que la función de despacho en tanda esté en finangher.com; probarla con un colaborador real en un negocio real, con Chrome real y ticketera; subir el archivo a Shalom y ver qué rechaza; reescribir los botones cuando salga la barra de despacho. |
 
 ## Por qué está aquí `declarar-renta-personal`
 

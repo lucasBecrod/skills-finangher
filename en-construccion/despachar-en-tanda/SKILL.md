@@ -6,7 +6,8 @@ description: >
   los repetidos, pregunta por los atrasados y deja descargados el archivo de
   carga masiva para la agencia (hoy Shalom) y los rótulos de todos los pedidos
   que llevan. Usar cuando en el grupo del equipo o en la conversación escriban
-  "@Claude prepárame el despacho de hoy", "deja listos los envíos de hoy",
+  "Claude, prepárame el despacho de hoy", "@Claude prepárame el despacho de
+  hoy", "deja listos los envíos de hoy",
   "prepara el Excel de Shalom y los rótulos", "revisa los pedidos antes de
   despachar", "¿qué pedidos de hoy tienen un dato malo?". Solo revisa y
   descarga: no edita pedidos, no cambia estados, no emite comprobantes ni
@@ -14,7 +15,7 @@ description: >
   Termina con un reporte corto y con preguntas para el dueño.
 ---
 
-> **BORRADOR. Un solo recorrido en el entorno de prueba de Finangher, con datos inventados y una sesión ya iniciada (diciembre de 2026). Falta que la función esté en finangher.com, acompañar a un colaborador real en un negocio real, y probarla con Chrome real y con ticketera. Los nombres de los botones cambiarán pronto: todos están en el apartado «Dónde está cada cosa hoy».**
+> **BORRADOR. Un solo recorrido en el entorno de prueba de Finangher, con datos inventados y una sesión ya iniciada (diciembre de 2026). La función ya está publicada en finangher.com; falta comprobarla funcionando ahí, acompañar a un colaborador real en un negocio real, y probarla con Chrome real y con ticketera. Los nombres de los botones cambiarán pronto: todos están en el apartado «Dónde está cada cosa hoy».**
 
 # /despachar-en-tanda — El despacho del día, revisado y listo para imprimir
 
@@ -41,8 +42,8 @@ escribe a nadie y no sube nada a la agencia. Cuando algo está mal, **dice cuál
 pedido, qué falla y dónde se corrige**; la corrección y el «sí» son de la
 persona.
 
-**Preguntar antes de incluir.** Los pedidos de días anteriores, los repetidos y
-los que faltan por cobrar no se deciden solos. Claude los muestra y pregunta.
+**Preguntar antes de incluir.** Los pedidos de días anteriores, los repetidos,
+los que comparten destinatario y los que faltan por cobrar no se deciden solos. Claude los muestra y pregunta.
 
 **Los números tienen que cerrar.** Cuántos pedidos hay, cuántos entran al
 archivo y cuántos llevan rótulo. Si no coinciden, Claude explica la diferencia
@@ -125,26 +126,32 @@ la app:
 
 | Motivo | Qué hay que corregir |
 |---|---|
-| Falta el DNI del destinatario | El DNI |
-| El DNI no tiene 8 dígitos | El DNI |
+| Falta el DNI del destinatario | El documento de quien recibe |
+| El DNI no tiene 8 dígitos | El documento de quien recibe |
 | Falta el teléfono del destinatario | El teléfono |
 | El teléfono no tiene 9 dígitos | El teléfono |
-| Falta la agencia de destino | La oficina de destino |
+| Falta la agencia de destino | La agencia de destino |
 | Su transportista no tiene plantilla de lista de envíos | No hay archivo para esa agencia (ver «Lo que esta skill no hace») |
 
-Un pedido puede tener varios motivos a la vez. Además, la app puede avisar
+Cada motivo se corrige en el editor del envío; sus campos están en «Dónde está
+cada cosa hoy». Un pedido puede tener varios motivos a la vez. Además, la app puede avisar
 **«Agencia que no figura en el catálogo (sale tal cual)»**: el pedido entra al
 archivo, pero la oficina se escribe como la tiene el pedido. Pasa al reporte
 como «revisar antes de subir».
 
-## Paso 4 · Repetidos
+## Paso 4 · Repetidos y destinatarios que se repiten
 
 **La app no marca los repetidos.** Los busca Claude, con este criterio (es de
-la skill, no de la app):
+la skill, no de la app). Hay **dos avisos distintos**, con su propia pregunta:
 
-> Dos pedidos son **posible repetido** si comparten el DNI o el teléfono del
-> destinatario, van a la misma agencia y llevan los mismos productos y el
-> mismo total.
+| Aviso | Cuándo | Pregunta al dueño |
+|---|---|---|
+| **Posible repetido** | Mismo destinatario (mismo DNI o teléfono), misma agencia, **mismos productos y mismo total** | «¿Es el mismo pedido cargado dos veces?» |
+| **Mismo destinatario, pedidos distintos** | Mismo DNI y misma agencia, pero **productos o total distintos** | «¿Van en un solo paquete?» |
+
+El segundo aviso sirve porque dos pedidos al mismo destinatario y a la misma
+agencia pueden viajar juntos (un envío, un rótulo) o separados: lo decide el
+dueño, no Claude.
 
 - En la lista, comparar cliente, productos y total. Para ubicar a los que
   comparten destinatario, buscar su nombre, su DNI o su teléfono en la búsqueda
@@ -153,8 +160,8 @@ la skill, no de la app):
   Code), cruzar también las filas por DNI y destino. **Los repetidos pueden
   caer en archivos distintos.**
 - Dos pedidos del mismo cliente pueden ser legítimos (compró dos veces el mismo
-  día). Claude **señala y pregunta**; no borra, no fusiona y no decide cuál
-  sobra.
+  día). Claude **solo señala y pregunta**; no borra, no fusiona, no junta
+  paquetes y no decide cuál sobra.
 
 ## Paso 5 · Descargar el archivo de la agencia
 
@@ -204,11 +211,16 @@ reportar.
 
 Después, **avisar qué rótulos no se pegan**. Un rótulo se empareja con su
 pedido por el código `#XXXX` impreso en la página, el mismo que usa la lista de
-«no incluidos». **No se pegan:**
+«no incluidos». Hay dos clases de rótulos que no se pegan todavía:
 
-1. Los pedidos de «no incluidos» del archivo de la agencia, hasta que la
-   persona los corrija y se vuelva a descargar.
-2. Los repetidos: pegar solo uno.
+1. **Los «no incluidos» del archivo de la agencia:** no se pegan hasta que la
+   persona corrija el pedido y se vuelva a descargar. Esto no depende de nadie
+   más.
+2. **Los de un aviso del Paso 4** (posible repetido, o mismo destinatario con
+   pedidos distintos): **quedan en espera de la respuesta del dueño.** Si dice
+   que es el mismo pedido cargado dos veces, se pega solo uno. Si dice que van
+   en un solo paquete, también un solo rótulo. Si son paquetes distintos, uno
+   por paquete. Claude no lo decide ni lo supone: lo pregunta.
 
 Ejemplo con datos inventados, 12 pedidos de hoy:
 
@@ -216,7 +228,9 @@ Ejemplo con datos inventados, 12 pedidos de hoy:
 > No va por agencia: 1 (entrega a domicilio). 9 + 2 + 1 = 12.
 > Rótulos: 11. No incluido en rótulos: 1 (#E5F6, falta el nombre del
 > destinatario; ese sí está en el archivo). 12 − 1 = 11.
-> De los 11 rótulos, no pegues #A1B2 ni #C3D4 hasta corregirlos.
+> De los 11 rótulos, no pegues #A1B2 ni #C3D4 hasta corregirlos. Y espera mi
+> aviso por #G7H8 y #J9K0 (posible repetido) y por #M1N2 y #P3Q4 (mismo
+> destinatario, pedidos distintos).
 
 La diferencia va en los dos sentidos: un pedido sin DNI **sí** tiene rótulo y
 no entra al archivo; uno sin nombre del destinatario entra al archivo y **no**
@@ -240,16 +254,21 @@ Corto, en el chat, sin pegar DNI ni teléfonos:
 >
 > **Listos:** 9 en el archivo de la agencia (1 archivo). 11 rótulos.
 > **Con problema:** #A1B2 (falta el teléfono), #C3D4 (el DNI no tiene 8
-> dígitos). Se corrigen en cada pedido. Aviso que no pegues sus rótulos.
-> **Posible repetido:** #G7H8 y #J9K0, mismo destinatario, misma agencia y
-> mismos productos.
+> dígitos). Se corrigen en cada pedido.
+> **Posible repetido:** #G7H8 y #J9K0, mismo destinatario, misma agencia,
+> mismos productos y mismo total.
+> **Mismo destinatario, pedidos distintos:** #M1N2 y #P3Q4, misma agencia,
+> productos distintos.
+> **Rótulos que no se pegan todavía:** #A1B2 y #C3D4 (hasta corregirlos) y los
+> cuatro de los avisos de arriba (hasta que me digas).
 > **Atrasados:** 4 pedidos de días anteriores siguen sin despachar. No los
 > incluí.
 > **Sin cobrar:** 2 pedidos de hoy muestran cobro pendiente.
 > **Archivos descargados:** `envios-20261213-1.xlsx` y `rotulos-20261213.pdf`.
 >
-> Preguntas: ¿incluyo los 4 atrasados? ¿Cuál de #G7H8 y #J9K0 se despacha?
-> ¿Qué mercadería declaro en el archivo? ¿Despachamos los que no están
+> Preguntas: ¿incluyo los 4 atrasados? ¿#G7H8 y #J9K0 son el mismo pedido
+> cargado dos veces? ¿#M1N2 y #P3Q4 van en un solo paquete? ¿Qué mercadería
+> declaro en el archivo? ¿Despachamos los que no están
 > cobrados? Cuando corrijas los dos con problema, dime y repito la descarga.
 
 Si hay pedidos por atender (sin confirmar), una línea con su número.
@@ -274,7 +293,34 @@ actualizar solo este apartado cuando cambie la app.
 | Mercadería, origen y declaración jurada | Desplegable **«Datos de tu tienda para el archivo (opcional)»**, hasta 80 caracteres cada uno. Se recuerdan en ese navegador y salen vacíos en otro |
 | Pedidos que no entraron al archivo | Lista **«No incluidos (K)»**, cada uno con un botón **«#CÓDIGO»** que abre el pedido |
 | Rótulos | En el resumen, fila **«Rótulos (N)»**. Descargar con el ícono **«Descargar rótulos PDF»** (solo ícono). **No pulsar «Imprimir»**: eso lo decide la persona |
-| Dónde se corrige un dato | Botón **«#CÓDIGO»** abre el pedido › lápiz **«Editar envío»**. Ahí se corrigen el DNI, el teléfono, el nombre y la oficina |
+| Dónde se corrige un dato | Botón **«#CÓDIGO»** abre el pedido › lápiz **«Editar envío»**, que está en los pasos de rotular y de enviar del pedido. Los campos del editor están en la tabla de abajo |
+
+### Los campos del editor «Editar envío»
+
+Los nombres tal como aparecen en pantalla. Claude **no los llena**: le dice a
+la persona cuál campo corregir.
+
+| Qué se corrige | Campo en el editor |
+|---|---|
+| La ubicación | Selector **«Departamento › Provincia › Distrito»**, arriba. La búsqueda de la agencia lo usa |
+| Cómo se entrega | El selector del método de entrega. Si falta, el editor dice «Elige cómo entregar» |
+| La agencia de destino | **«Agencia Shalom»**, una búsqueda con el texto «Nombre Agencia, Dirección o Referencia» |
+| A quién se le envía | Sección **«Quién recibe»**, con el interruptor **«Otra persona»** («Enviar a un tercero distinto al cliente») |
+| El DNI | **«Documento de quien recibe»** («8 dígitos»), con una etiqueta de tipo: DNI, CE o Pasaporte. Debajo, para el DNI, la app dice «Completa el nombre automáticamente» |
+| El nombre | **«Nombre»** («Nombre completo»). Si el nombre ya salió solo, se ve como un resumen con un lápiz **«Editar nombre»** |
+| El teléfono | **«Teléfono \*»** (obligatorio) o **«Teléfono (opcional)»**. Si la entrega es coordinada o recojo en tienda, el campo se llama **«WhatsApp del comprador»** |
+| Un correo (no hace falta para el despacho) | **«Email (tracking)»**, opcional |
+| Guardar | Botón **«Guardar envío»** (dice «Guardando…» mientras guarda). El editor avisa «Listo para guardar» cuando está completo |
+
+Lo que **no** se corrige así:
+
+- Cuando el destinatario es el propio cliente y su ficha ya tiene DNI y
+  nombre, el editor muestra solo un resumen, sin el campo del documento. Para
+  escribir otro documento hay que activar **«Otra persona»**.
+- El editor corrige el destinatario **de este envío**. No se vio en el código que
+  cambie la ficha del cliente (ver «Por comprobar»).
+- Una guía ya emitida no impide corregir estos datos: la guía conserva el
+  suyo, aparte.
 
 En el resumen hay **tres** botones «Descargar»: la hoja de carga (sección
 «Productos»), la lista de envíos y los rótulos. Solo los dos últimos son del
@@ -313,14 +359,15 @@ Para cualquier otra agencia, la app todavía no tiene archivo.
 - Escribirles a los clientes.
 - Armar el archivo para agencias sin formato en la app (hoy, todas menos
   Shalom).
-- Decidir cuál de dos pedidos repetidos sobra, ni qué mercadería declarar.
+- Decidir si dos pedidos son el mismo, si van en un solo paquete o cuál sobra,
+  ni qué mercadería declarar. Solo pregunta.
 
 ## Por comprobar
 
 Esta skill está en borrador. Antes de publicarla falta:
 
-- **Que la función esté en finangher.com.** El recorrido se hizo en el entorno
-  de prueba.
+- **Comprobarla funcionando en finangher.com.** La función ya está publicada;
+  el recorrido se hizo en el entorno de prueba.
 - **Un colaborador real con su propio usuario.** La prueba usó una sesión ya
   iniciada, no un usuario creado para Claude.
 - **Más de una corrida y con datos reales.** Se hizo una sola, con 161 pedidos
@@ -330,7 +377,9 @@ Esta skill está en borrador. Antes de publicarla falta:
 - **Subir el archivo a Shalom** y ver qué filas rechaza de verdad.
 - **Cómo se recuerdan los datos de la tienda** al cambiar de navegador o de
   equipo. Hoy se guardan en ese navegador, por negocio; en otro salen vacíos.
-- **Los campos exactos de «Editar envío».** Se tomó de la prueba, no se
-  recorrió pantalla por pantalla.
+- **Qué cambia al corregir un DNI en «Editar envío».** Los nombres de los
+  campos salen del código de la pantalla, no de recorrerla; falta ver si el
+  cambio queda solo en ese envío o también en la ficha del cliente (el próximo
+  pedido del mismo cliente podría traer el dato viejo).
 - **Los botones nuevos.** Cuando salga la barra de despacho, se reescribe el
   apartado «Dónde está cada cosa hoy».

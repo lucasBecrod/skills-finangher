@@ -15,6 +15,8 @@ description: >
 
 Devuelve los códigos que necesitan atención, el motivo y cuántos entraron en
 cada archivo. Si solo piden revisar, termina con el informe sin descargar.
+«Prepárame el despacho» incluye descargar el Excel y el PDF aplicables
+al grupo revisado. Si solicitan un solo archivo, descarga únicamente ese.
 Para gestionar un pedido individual existe [despachar-pedido](../despachar-pedido/)
 y para consultar un paquete enviado, [rastrear-envio](../rastrear-envio/).
 
@@ -52,7 +54,9 @@ carga de productos del resumen es otro archivo.
 2. Para el despacho del día, revisa todas las fechas y separa los pedidos
    anteriores aún pendientes de envío. Un pedido puede seguir en curso solo
    por cobro o comprobante. Comprueba el avance del envío para evitar repetirlo.
-3. Filtra por **Hoy** según la fecha de venta en Lima. Con tres pedidos o
+3. **Hoy** filtra por fecha de venta en Lima. La fecha de salida puede ser
+   distinta. Si el negocio despacha por calendario, confirma el período
+   de ventas que corresponde a la salida antes de descargar. Con tres pedidos o
    menos puede faltar el filtro. Comprueba entonces cada fecha en la tarjeta.
    Si piden incluir atrasados, usa un rango que los muestre junto con los de
    hoy y marca únicamente los códigos acordados.
@@ -70,6 +74,12 @@ lee el motivo debajo y continúa con el otro archivo si corresponde.
 Un envío sin teléfono puede tener rótulo. Uno sin nombre puede entrar al Excel.
 Un pedido a domicilio puede llevar rótulo sin necesitar Excel. **Nunca emparejes
 una fila y una página por su posición.**
+
+Para preparar el despacho, aparta de **ambos archivos** los pedidos con
+datos faltantes exigidos por su envío, aunque la app permita generar uno.
+Informa por código qué falta y qué archivo permitiría la app. Solo incluye
+un rótulo incompleto si la persona lo pide expresamente y la app lo permite.
+Un envío a domicilio sin agencia sigue siendo válido.
 
 - Anota los códigos de la tanda antes de pulsar **Ver**. Este botón limpia
   las marcas y filtra **Con datos por completar** en toda la lista filtrada.
@@ -116,7 +126,8 @@ indica qué quedó pendiente. Si ninguno está listo, termina sin descargar.
 
 - Usa la casilla **Seleccionar pedido #…** de cada tarjeta. **Todo** marca
   los visibles. Si dice «los N cargados», comprueba la cobertura antes de
-  afirmar que revisaste el día completo.
+  descargar. Si falta parte del conjunto solicitado, informa lo revisado y
+  detente hasta poder revisar el resto o recibir un alcance más acotado.
 - **Sin marcas se toma todo lo visible.** Quitar la última marca a mano vuelve
   a ese alcance. Con marcas solo cuentan los pedidos marcados que siguen
   visibles. Cambiar pestaña, modalidad, paso, fecha, búsqueda, sucursal o

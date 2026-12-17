@@ -12,6 +12,7 @@ gratis: úsalas, cópialas y mejóralas.
 | [`activar-facturacion`](activar-facturacion/) | Claude te guía para activar la facturación electrónica en tu Finangher: primero pide contigo el certificado gratuito de SUNAT y, solo si SUNAT no te lo da, usa un PSE. Termina con tu primera boleta aceptada. Incluye un [manual en PDF](activar-facturacion/manual/manual-activar-facturacion.pdf) para ti. |
 | [`emitir-guia`](emitir-guia/) | Le pides a Claude la guía de remisión de tus facturas de compra: junta las del mismo proveedor en una sola guía, te pregunta de dónde sale la carga, quién la lleva y cuánto pesa, y la emite con tu «sí». La guía desde la compra llega a Finangher con la próxima actualización. |
 | [`despachar-pedido`](despachar-pedido/) | Claude en el grupo de WhatsApp de tu equipo: después de la venta (que hace `registrar-venta`, también desde una proforma y con anticipo), cada uno le escribe «@Claude» y él emite la guía y el rótulo, guarda el envío de Shalom, te avisa cuando llegó y emite la factura final que descuenta el anticipo. Te muestra cada documento como mensaje y lo emite con tu «sí». |
+| [`despachar-en-tanda`](despachar-en-tanda/) | Claude revisa varios pedidos, señala datos faltantes y posibles repetidos, y descarga el Excel de Shalom y el PDF de rótulos de la tanda que elijas. |
 | [`comunicarse-en-grupos-de-whatsapp`](comunicarse-en-grupos-de-whatsapp/) | Cómo habla tu agente en el grupo de WhatsApp de tu equipo: explica con notas de voz, avisa con una o dos oraciones, muestra lo exacto (ítems y montos) como texto, manda capturas como evidencia y pide tu «sí» antes de emitir. Solo responde cuando lo nombran o le contestan, y nunca repite lo mismo en dos formatos. |
 | [`cuadrar-yapes`](cuadrar-yapes/) | Claude cruza las notificaciones de Yape del celular del dueño con las fotos que tu equipo manda al grupo de WhatsApp, por monto, hora y código de seguridad. Te avisa qué Yape llegó sin foto y qué foto no tiene Yape, y te propone la boleta de cada Yape que cuadra (la emite `registrar-venta` con tu «sí»). |
 | [`organizar-catalogo`](organizar-catalogo/) | Le das a Claude tu lista de productos (Excel, PDF, foto de tu cuaderno o lista de precios) y la ordena para Finangher según cómo vendes: unidad y caja, kilo y saco, talla y color, conjuntos con sus piezas. Te entrega tu catálogo organizado; si es chico lo registra con tu «sí», empezando por 3 productos de prueba, y si es grande lo carga el equipo de Finangher. |
@@ -312,6 +313,45 @@ No tiene dependencias que instalar: son instrucciones para Claude.
   placa ni conductor.
 - Una guía emitida no se edita: se corrige con otra guía. Por eso la skill
   pregunta antes de emitir.
+
+## despachar-en-tanda
+
+Antes de empacar, Claude revisa los pedidos de **Operaciones › En Curso**.
+Te dice cuáles necesitan una corrección, cuáles parecen repetidos y cuántos
+entran en cada archivo. Tú decides si salen también los atrasados o los que
+tienen un cobro pendiente.
+
+### Qué necesitas
+
+Una sesión abierta en [Finangher](https://finangher.com) con acceso a los
+pedidos y un Claude que pueda operar tu navegador. Los archivos contienen
+datos personales y quedan en tu dispositivo.
+
+### Instalar
+
+> Instala la skill despachar-en-tanda de https://github.com/lucasBecrod/skills-finangher
+
+A mano, desde una copia del repositorio, sin dependencias adicionales.
+
+```bash
+mkdir -p ~/.claude/skills
+cp -r despachar-en-tanda ~/.claude/skills/
+```
+
+### Usar
+
+> Revisa los pedidos de hoy y dime cuáles podrían estar repetidos.
+
+> Descarga el Excel de Shalom y los rótulos de los pedidos que marqué.
+
+### Límites que debes conocer
+
+- El Excel admite hasta 50 pedidos por archivo y hoy solo está disponible
+  para Shalom. El PDF puede incluir otros métodos de entrega.
+- Claude no edita pedidos, imprime, comparte archivos ni los sube a la agencia.
+- El recorrido inicial se hizo con pedidos ficticios en un entorno de prueba.
+  La guía actualizada para la barra de despacho aún no se ha probado de
+  punta a punta en un negocio real.
 
 ## cuadrar-yapes
 
